@@ -1,0 +1,22 @@
+{
+  "registered_at": "2026-08-13T07:23:00+08:00",
+  "purpose": "Additive 255-node continuation after the immutable 127-node v5b tree reached a 0.0010023629% combined gap, 0.0000023629 percentage points above the frozen 0.001% threshold",
+  "parent_sha256": "685a2eeae5ed20096fdda974c27c16f41737ecb129c509e23e80a9bb47f519d9",
+  "previous_sha256": "c405d2b407ed237df0acda6e1344c0b82a5ba88efa2ac7c2e57f08a5508136db",
+  "runner_sha256": "020fd4e73433ba2c08db436d0da072fde50096ee7c4b4a73d773ccf0e03c70dd",
+  "target_selector_tap": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1],
+  "target_selection_rule": "same immutable limiting partition as v5b; no new diagnostic selection",
+  "maximum_nodes": 255,
+  "wall_seconds": 2400,
+  "ac_seconds": 300,
+  "relative_gap_tolerance": 1e-5,
+  "thermal_limit_model": "active_power",
+  "acceptance": {
+    "coverage_status": "PASS",
+    "unclassified_leaf_count": 0,
+    "missing_dual_leaf_count": 0,
+    "maximum_solved_leaf_constraint_violation": 1e-5
+  },
+  "overwrite_policy": "refuse to overwrite v5, v5b or v5c evidence",
+  "negative_result_policy": "retain PARTIAL if 255 nodes do not close"
+}

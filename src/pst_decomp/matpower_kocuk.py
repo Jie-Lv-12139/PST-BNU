@@ -48,6 +48,7 @@ KOCUK_DUAL_ABSOLUTE_GAP_TOLERANCE = 1e-4
 KOCUK_DUAL_RELATIVE_GAP_TOLERANCE = 1e-6
 KOCUK_DUAL_RELATIVE_SAFETY = 1e-8
 KOCUK_DUAL_ABSOLUTE_SAFETY = 1e-8
+KOCUK_MAXIMUM_CONSTRAINT_VIOLATION = 1e-5
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,7 @@ class MatpowerKocukNodeResult:
     native_solver_status_code: int = -1
     lower_bound_source: str = "unavailable"
     lower_bound_safety_margin: float = float("inf")
+    thermal_limit_model: str = "apparent_power"
 
 
 @dataclass(frozen=True)
@@ -139,6 +141,7 @@ class _NodeModel:
     parametric_obbt_cut_count: int
     objective_constant: float
     objective_mode: str
+    thermal_limit_model: str
 
 
 def build_matpower_kocuk_unsolved_result(
@@ -147,6 +150,9 @@ def build_matpower_kocuk_unsolved_result(
     *,
     solver_name: str,
     status: str = "wall_time_limit",
+    thermal_limit_model: Literal[
+        "apparent_power", "active_power"
+    ] = "apparent_power",
 ) -> MatpowerKocukNodeResult:
     taps = study.validate_tap_vector(tap_vector)
     return MatpowerKocukNodeResult(
@@ -177,6 +183,7 @@ def build_matpower_kocuk_unsolved_result(
         constraint_inventory=(),
         constraint_inventory_count=0,
         missing_dual_constraint_count=0,
+        thermal_limit_model=thermal_limit_model,
     )
 
 
@@ -305,6 +312,7 @@ def solve_matpower_kocuk_root_cut_loop(
                 study,
                 taps,
                 solver_name=solver_name,
+                thermal_limit_model=thermal_limit_model,
             ),
             solve_count=0,
             cycle_basis_count=len(select_ring_cycles(topology)),
@@ -548,6 +556,7 @@ def _build_node_model(
         parametric_obbt_cut_count=len(parametric_obbt_cuts),
         objective_constant=objective_constant,
         objective_mode=objective_mode,
+        thermal_limit_model=thermal_limit_model,
     )
 
 
@@ -575,11 +584,21 @@ def _add_voltage_generator_constraints(case, variables: _NodeVariables, add) -> 
         add(f"v_sq_{idx}_lower", "voltage_bound", variables.v_sq[idx] >= bus.vmin**2)
         add(f"v_sq_{idx}_upper", "voltage_bound", variables.v_sq[idx] <= bus.vmax**2)
     for idx, generator in enumerate(case.generators):
+        p_scale = max(
+            1.0,
+            abs(float(generator.pmin_mw)),
+            abs(float(generator.pmax_mw)),
+        )
+        q_scale = max(
+            1.0,
+            abs(float(generator.qmin_mvar)),
+            abs(float(generator.qmax_mvar)),
+        )
         if generator.status > 0:
-            add(f"pg_{idx}_lower", "generator_bound", variables.pg[idx] >= generator.pmin_mw)
-            add(f"pg_{idx}_upper", "generator_bound", variables.pg[idx] <= generator.pmax_mw)
-            add(f"qg_{idx}_lower", "generator_bound", variables.qg[idx] >= generator.qmin_mvar)
-            add(f"qg_{idx}_upper", "generator_bound", variables.qg[idx] <= generator.qmax_mvar)
+            add(f"pg_{idx}_lower", "generator_bound", variables.pg[idx] / p_scale >= generator.pmin_mw / p_scale)
+            add(f"pg_{idx}_upper", "generator_bound", variables.pg[idx] / p_scale <= generator.pmax_mw / p_scale)
+            add(f"qg_{idx}_lower", "generator_bound", variables.qg[idx] / q_scale >= generator.qmin_mvar / q_scale)
+            add(f"qg_{idx}_upper", "generator_bound", variables.qg[idx] / q_scale <= generator.qmax_mvar / q_scale)
         else:
             add(f"pg_{idx}_offline", "generator_status", variables.pg[idx] == 0.0)
             add(f"qg_{idx}_offline", "generator_status", variables.qg[idx] == 0.0)
@@ -589,19 +608,30 @@ def _add_voltage_generator_constraints(case, variables: _NodeVariables, add) -> 
             add(
                 f"generator_capability_upper_{idx}",
                 "generator_capability",
-                variables.qg[idx] <= upper.slope * variables.pg[idx] + upper.intercept,
+                (
+                    variables.qg[idx]
+                    - upper.slope * variables.pg[idx]
+                    - upper.intercept
+                ) / q_scale <= 0.0,
             )
             add(
                 f"generator_capability_lower_{idx}",
                 "generator_capability",
-                variables.qg[idx] >= lower.slope * variables.pg[idx] + lower.intercept,
+                (
+                    variables.qg[idx]
+                    - lower.slope * variables.pg[idx]
+                    - lower.intercept
+                ) / q_scale >= 0.0,
             )
         power_factor = dispatchable_load_power_factor_ratio(generator)
         if power_factor is not None:
             add(
                 f"dispatchable_load_power_factor_{idx}",
                 "dispatchable_load",
-                variables.qg[idx] == power_factor * variables.pg[idx],
+                (
+                    variables.qg[idx]
+                    - power_factor * variables.pg[idx]
+                ) / max(p_scale, q_scale) == 0.0,
             )
 
 
@@ -659,28 +689,28 @@ def _add_branch_constraints(
             study, taps, idx, variables, positions
         )
         if branch.rate_a_mva > 0.0 and thermal_limit_model == "apparent_power":
-            add(f"thermal_from_{idx}", "thermal_soc", cp.SOC(branch.rate_a_mva, cp.hstack((pf, qf))))
-            add(f"thermal_to_{idx}", "thermal_soc", cp.SOC(branch.rate_a_mva, cp.hstack((pt, qt))))
+            add(f"thermal_from_{idx}", "thermal_soc", cp.SOC(1.0, cp.hstack((pf / branch.rate_a_mva, qf / branch.rate_a_mva))))
+            add(f"thermal_to_{idx}", "thermal_soc", cp.SOC(1.0, cp.hstack((pt / branch.rate_a_mva, qt / branch.rate_a_mva))))
         elif branch.rate_a_mva > 0.0:
             add(
                 f"active_thermal_from_lower_{idx}",
                 "thermal_linear",
-                pf >= -branch.rate_a_mva,
+                pf / branch.rate_a_mva >= -1.0,
             )
             add(
                 f"active_thermal_from_upper_{idx}",
                 "thermal_linear",
-                pf <= branch.rate_a_mva,
+                pf / branch.rate_a_mva <= 1.0,
             )
             add(
                 f"active_thermal_to_lower_{idx}",
                 "thermal_linear",
-                pt >= -branch.rate_a_mva,
+                pt / branch.rate_a_mva >= -1.0,
             )
             add(
                 f"active_thermal_to_upper_{idx}",
                 "thermal_linear",
-                pt <= branch.rate_a_mva,
+                pt / branch.rate_a_mva <= 1.0,
             )
 
 
@@ -849,14 +879,22 @@ def _add_balance_constraints(study, taps, variables, add) -> None:
         add(
             f"p_balance_{bus.bus_id}",
             "power_balance",
-            sum(variables.pg[idx] for idx in generators) - bus.pd_mw
-            == p_flow + bus.gs_mw_at_1pu * variables.v_sq[bus_idx],
+            (
+                sum(variables.pg[idx] for idx in generators)
+                - bus.pd_mw
+                - p_flow
+                - bus.gs_mw_at_1pu * variables.v_sq[bus_idx]
+            ) / case.base_mva == 0.0,
         )
         add(
             f"q_balance_{bus.bus_id}",
             "power_balance",
-            sum(variables.qg[idx] for idx in generators) - bus.qd_mvar
-            == q_flow - bus.bs_mvar_at_1pu * variables.v_sq[bus_idx],
+            (
+                sum(variables.qg[idx] for idx in generators)
+                - bus.qd_mvar
+                - q_flow
+                + bus.bs_mvar_at_1pu * variables.v_sq[bus_idx]
+            ) / case.base_mva == 0.0,
         )
 
 
@@ -890,9 +928,14 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
     )
     dual_scale = max(1.0, abs(primal_objective), abs(dual_objective))
     missing_duals = sum(1 for row in inventory if row.dual_entry_count <= 0)
+    maximum_violation = (
+        _max_violation(model.constraints)
+        if values_available else float("inf")
+    )
     dual_available = (
         status in SOLVED_STATUSES
         and missing_duals == 0
+        and maximum_violation <= KOCUK_MAXIMUM_CONSTRAINT_VIOLATION
         and (
             dual_gap <= KOCUK_DUAL_ABSOLUTE_GAP_TOLERANCE
             or dual_gap / dual_scale <= KOCUK_DUAL_RELATIVE_GAP_TOLERANCE
@@ -940,7 +983,7 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         rank_residuals=rank_residuals,
         max_angle_residual=max(angle_residuals, default=0.0),
         max_rank_residual=max(rank_residuals, default=0.0),
-        max_constraint_violation=_max_violation(model.constraints),
+        max_constraint_violation=maximum_violation,
         edge_minor_cut_count=model.edge_minor_cut_count,
         angle_envelope_count=model.angle_envelope_count,
         parametric_obbt_cut_count=model.parametric_obbt_cut_count,
@@ -958,6 +1001,7 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         native_solver_status_code=native_solver_status_code,
         lower_bound_source=lower_bound_source,
         lower_bound_safety_margin=lower_bound_safety_margin,
+        thermal_limit_model=model.thermal_limit_model,
     )
 
 
@@ -1108,4 +1152,5 @@ def _empty_result(
         native_solver_status_code=native_solver_status_code,
         lower_bound_source=lower_bound_source,
         lower_bound_safety_margin=lower_bound_safety_margin,
+        thermal_limit_model=model.thermal_limit_model,
     )

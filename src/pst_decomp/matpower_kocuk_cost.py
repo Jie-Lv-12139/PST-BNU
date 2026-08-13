@@ -64,6 +64,11 @@ def add_kocuk_quadratic_cost_constraints(case, variables, add) -> None:
             variables.p_quadratic_cost[idx],
             variables.pg[idx],
             quadratic if generator.status > 0 else 0.0,
+            max(
+                1.0,
+                abs(float(generator.pmin_mw)),
+                abs(float(generator.pmax_mw)),
+            ),
         )
     for idx, generator in enumerate(case.generators):
         cost = reactive_costs[idx] if idx < len(reactive_costs) else None
@@ -74,19 +79,32 @@ def add_kocuk_quadratic_cost_constraints(case, variables, add) -> None:
             variables.q_quadratic_cost[idx],
             variables.qg[idx],
             quadratic if generator.status > 0 else 0.0,
+            max(
+                1.0,
+                abs(float(generator.qmin_mvar)),
+                abs(float(generator.qmax_mvar)),
+            ),
         )
 
 
-def _add_cost_epigraph(add, row_id, epigraph, dispatch, quadratic) -> None:
+def _add_cost_epigraph(
+    add,
+    row_id,
+    epigraph,
+    dispatch,
+    quadratic,
+    dispatch_scale,
+) -> None:
     if quadratic > 1e-12:
+        cost_scale = max(1.0, float(quadratic) * dispatch_scale**2)
         add(
             row_id,
             "quadratic_cost_soc",
             cp.SOC(
-                epigraph + 1.0,
+                epigraph / cost_scale + 1.0,
                 cp.hstack((
-                    2.0 * math.sqrt(quadratic) * dispatch,
-                    epigraph - 1.0,
+                    2.0 * math.sqrt(quadratic / cost_scale) * dispatch,
+                    epigraph / cost_scale - 1.0,
                 )),
             ),
         )

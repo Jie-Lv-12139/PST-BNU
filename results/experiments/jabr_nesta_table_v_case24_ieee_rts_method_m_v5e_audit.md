@@ -1,0 +1,9 @@
+# nesta_case24_ieee_rts numerical certificate audit v5e
+
+Status: **PASS_NUMERICALLY_AUDITED_CERTIFICATE**
+Certificate: PASS_GLOBAL_GAP_TOLERANCE
+AC upper bound: 54938.601665596965
+Certified lower bound: 54938.25595101034
+Relative gap: 0.0006292744557481961%
+MISOCP maximum violation: 6.45346723615603e-09
+JSON SHA-256: 7090965837905a3cc6efe9dff08323fffa9584fc8350a2253276f5821b6a58be

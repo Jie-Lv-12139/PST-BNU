@@ -107,7 +107,14 @@ def solve_matpower_obbt_bounds(
     max_wall_seconds: float | None = None,
     solver_name: str = "CLARABEL",
     solver_threads: int = 1,
+    thermal_limit_model: Literal[
+        "apparent_power", "active_power"
+    ] = "apparent_power",
 ) -> MatpowerOBBTResult:
+    if thermal_limit_model not in {"apparent_power", "active_power"}:
+        raise ValueError(
+            "OBBT thermal limit model must be apparent_power or active_power"
+        )
     if solver_name in {"GUROBI_NATIVE", "GUROBI_REUSE"}:
         return _solve_matpower_obbt_bounds_gurobi_native_reuse(
             study,
@@ -119,6 +126,7 @@ def solve_matpower_obbt_bounds(
             branch_indices=branch_indices,
             max_wall_seconds=max_wall_seconds,
             solver_threads=solver_threads,
+            thermal_limit_model=thermal_limit_model,
         )
     if solver_name not in cp.installed_solvers():
         raise ValueError(f"OBBT solver is not installed: {solver_name}")
@@ -132,6 +140,7 @@ def solve_matpower_obbt_bounds(
         branch_indices=branch_indices,
         max_wall_seconds=max_wall_seconds,
         solver_name=solver_name,
+        thermal_limit_model=thermal_limit_model,
     )
 
 
@@ -146,6 +155,7 @@ def _solve_matpower_obbt_bounds_rebuild(
     branch_indices: tuple[int, ...] | None,
     max_wall_seconds: float | None,
     solver_name: str,
+    thermal_limit_model: Literal["apparent_power", "active_power"],
 ) -> MatpowerOBBTResult:
     if improvement_tolerance < 0.0:
         raise ValueError("OBBT improvement tolerance must be nonnegative")
@@ -178,6 +188,7 @@ def _solve_matpower_obbt_bounds_rebuild(
                 parametric_obbt_cuts=parametric_obbt_cuts,
                 time_limit_seconds=remaining,
                 solver_name=solver_name,
+                thermal_limit_model=thermal_limit_model,
             )
         except SolverError:
             candidate_bounds, row = _apply_candidate(
@@ -256,6 +267,7 @@ def _solve_matpower_obbt_bounds_gurobi_native_reuse(
     branch_indices: tuple[int, ...] | None,
     max_wall_seconds: float | None,
     solver_threads: int,
+    thermal_limit_model: Literal["apparent_power", "active_power"],
 ) -> MatpowerOBBTResult:
     if improvement_tolerance < 0.0:
         raise ValueError("OBBT improvement tolerance must be nonnegative")
@@ -306,6 +318,7 @@ def _solve_matpower_obbt_bounds_gurobi_native_reuse(
             parametric_obbt_cuts=parametric_obbt_cuts,
             solver_threads=solver_threads,
             time_limit_seconds=remaining,
+            thermal_limit_model=thermal_limit_model,
         )
     except gp.GurobiError:
         remaining = _remaining_seconds(deadline)
@@ -329,6 +342,7 @@ def _solve_matpower_obbt_bounds_gurobi_native_reuse(
             branch_indices=branch_indices,
             max_wall_seconds=remaining,
             solver_name="CLARABEL",
+            thermal_limit_model=thermal_limit_model,
         )
         return replace(
             fallback,
@@ -396,6 +410,7 @@ def _solve_matpower_obbt_bounds_gurobi_native_reuse(
                         parametric_obbt_cuts=parametric_obbt_cuts,
                         time_limit_seconds=remaining,
                         solver_name="CLARABEL",
+                        thermal_limit_model=thermal_limit_model,
                     )
                 except SolverError:
                     node = None

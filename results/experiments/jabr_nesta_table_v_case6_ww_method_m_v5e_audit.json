@@ -1,0 +1,325 @@
+{
+  "case_key": "nesta_case6_ww",
+  "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+  "finished_at_utc": "2026-08-12T23:13:57.381240+00:00",
+  "global_lower_bound": 3125.5299196374744,
+  "incumbent": {
+    "configuration": {
+      "capacitor_mvar_at_1pu": [
+        0.0
+      ],
+      "generator_on": [
+        1,
+        1,
+        1
+      ],
+      "inductor_mvar_at_1pu": []
+    },
+    "counts": {
+      "capacitors_connected": 0,
+      "generators_off": 0,
+      "inductors_connected": 0
+    },
+    "fixed_kocuk_lower_bound": 3125.5299196374744,
+    "misocp_relaxation_objective": 3125.171634666104,
+    "original_ac": {
+      "branch_from_mva": [
+        2.3719078884464397,
+        34.4026212985651,
+        24.28746755965161,
+        11.483032797943817,
+        65.55415383265233,
+        24.46921909508452,
+        27.408240127363833,
+        34.06374420200155,
+        78.23449496308166,
+        5.05579288284953,
+        9.128996418437268
+      ],
+      "branch_to_mva": [
+        2.0778234128733875,
+        35.37903758683237,
+        26.782317665261818,
+        5.1359925229846,
+        62.817269695458855,
+        25.45773972115505,
+        28.940661839434977,
+        34.47633831892187,
+        75.0260121752932,
+        3.9906278798672568,
+        4.505452317029005
+      ],
+      "lower_bound": 3125.529931560483,
+      "max_limit_violation": 5.102585021177219e-13,
+      "max_power_balance_residual_mva": 1.0763960286486976e-12,
+      "objective": 3125.529962048294,
+      "pg_mw": [
+        42.496721870922784,
+        93.5332096468891,
+        80.71469438178205
+      ],
+      "qg_mvar": [
+        38.09716477469384,
+        54.04100557761759,
+        83.95730888096931
+      ],
+      "relative_gap": 9.75444522636358e-09,
+      "runtime_seconds": 0.5220520496368408,
+      "solver_status_code": 2,
+      "status": "OPTIMAL",
+      "tap_vector": [
+        0
+      ],
+      "va_deg": [
+        0.0,
+        -0.038552395809063104,
+        0.011365903989410892,
+        -1.7733732804779203,
+        -2.3918696924209826,
+        -2.0713808173718946
+      ],
+      "vm": [
+        1.05,
+        1.0499999999999992,
+        1.0700000000005103,
+        0.9865642744674888,
+        0.9843392532192112,
+        1.0047021300575365
+      ]
+    },
+    "relaxation_vs_original_ac": {
+      "branch_active_flow_max_abs_error_mw": 1.1365272838397615,
+      "branch_active_flow_rmse_mw": 0.4788303294980102,
+      "branch_reactive_flow_max_abs_error_mvar": 0.4670899736578207,
+      "branch_reactive_flow_rmse_mvar": 0.1915128274601513,
+      "independent_ac_balance_residual_mva": 1.0763960286486976e-12,
+      "independent_ac_lower_bound": 3125.529931560483,
+      "independent_ac_max_limit_violation": 5.102585021177219e-13,
+      "independent_ac_objective": 3125.529962048294,
+      "independent_ac_relative_gap": 9.75444522636358e-09,
+      "independent_ac_runtime_seconds": 0.5220520496368408,
+      "independent_ac_status": "OPTIMAL",
+      "predicted_flow_definition": "lifted MISOCP branch expressions (from-P, from-Q, to-P, to-Q)",
+      "voltage_magnitude_max_abs_error_pu": 0.00013193130693323063,
+      "voltage_magnitude_rmse_pu": 6.778217161384165e-05
+    },
+    "selector_tap": [
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "information_firewall": {
+    "enumeration_result_read": false,
+    "jabr_result_read": false,
+    "only_parent_method_m_and_own_solver_states_used": true
+  },
+  "joint_root": {
+    "angle_envelope_count": 44,
+    "certified_lower_bound": 2884.8354937279037,
+    "cycle_sdp_cut_count": 12,
+    "cycle_sdp_round_count": 2,
+    "cycle_sdp_skipped_cycle_count": 0,
+    "cycle_sdp_solver_error_count": 0,
+    "dual_constraint_count": 304,
+    "dual_objective": 2884.8355228141554,
+    "dual_objective_gap": 2.278966348967515e-07,
+    "dual_soc_constraint_count": 14,
+    "edge_minor_cut_count": 44,
+    "maximum_constraint_violation": 1.4070532516896606e-09,
+    "maximum_selector_fractionality": 0.40920022103895937,
+    "missing_dual_constraint_count": 0,
+    "primal_objective": 2884.835522586259,
+    "safety_margin": 2.9086251863038308e-05,
+    "selector_values": [
+      0.8838878383139032,
+      0.11611216168614692,
+      0.4092002210389543,
+      0.5907997789610406,
+      0.28347513503797556,
+      0.7165248649620097,
+      0.10792038973279679,
+      0.8920796102652672
+    ],
+    "solver_status": "optimal",
+    "status": "PASS_CERTIFIED_JOINT_ROOT",
+    "suggested_selector_tap": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "thermal_limit_model": "active_power",
+    "wall_seconds": 2.291215499979444
+  },
+  "misocp": {
+    "best_bound": 3147.7468576962706,
+    "bound_safety_margin": 0.0003157746857696271,
+    "branch_flows_mw_mvar": [
+      [
+        1.4799475101002078,
+        -2.9418748556463634,
+        -1.4774683905772055,
+        -1.4631669053076568
+      ],
+      [
+        19.75670066945075,
+        -1.3222928016478306,
+        -17.016991320913043,
+        7.871130195799362
+      ],
+      [
+        18.763351832024235,
+        11.260644694889816,
+        -18.35388664428079,
+        -16.002661714087047
+      ],
+      [
+        -3.8808703962328197,
+        -10.925143123006048,
+        3.91401762613565,
+        4.348679272520201
+      ],
+      [
+        59.99999999907269,
+        -28.632048722272156,
+        -58.0236389773768,
+        30.379770765664286
+      ],
+      [
+        18.407445856006525,
+        11.192094089759884,
+        -17.937317789776177,
+        -13.966717539892304
+      ],
+      [
+        22.5040196142465,
+        12.30105455971238,
+        -22.038525443175008,
+        -16.26169863107583
+      ],
+      [
+        26.632849998098727,
+        16.105911528535902,
+        -25.512298141188307,
+        -19.015308732925952
+      ],
+      [
+        52.507234045464266,
+        56.70010455242005,
+        -51.44110526934536,
+        -53.52811163873843
+      ],
+      [
+        5.0406302982887174,
+        7.511599038504002,
+        -4.736716506968963,
+        -15.273786753510299
+      ],
+      [
+        -3.4597809177961345,
+        -5.7415252596120805,
+        3.4796307125168955,
+        -0.21018973019918225
+      ]
+    ],
+    "certified_best_bound": 3147.7465419215846,
+    "cycle_sdp_cut_count": 12,
+    "generator_active_power_mw": [
+      40.00000001157126,
+      95.553126682513,
+      83.05410166972509
+    ],
+    "generator_reactive_power_mvar": [
+      6.996477037585585,
+      -17.52721010111362,
+      77.15469535347981
+    ],
+    "inf_or_unbd_disambiguation_used": false,
+    "initial_selector_tap_used": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "maximum_angle_residual_rad": 0.014955564935275792,
+    "maximum_constraint_violation": 2.7682744985213504e-13,
+    "maximum_rank_residual": 0.024012299060787785,
+    "maximum_selector_fractionality": 0.0,
+    "mip_focus": "bound",
+    "native_bound_only_certified": false,
+    "node_count": 5.0,
+    "objective": 3147.746857696271,
+    "primal_numerically_valid": true,
+    "relative_gap": 1.4446757361526786e-16,
+    "selected_selector_tap": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "selector_values": [
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0
+    ],
+    "solution_count": 1,
+    "solver_status": "optimal",
+    "solver_status_code": 2,
+    "status": "PASS_OPTIMAL_MISOCP",
+    "thermal_limit_model": "active_power",
+    "voltage_angle_deg": [
+      0.0,
+      0.3212941391924606,
+      0.5590875069376092,
+      -2.658159678676391,
+      -1.9696778862160178,
+      -1.397786630500025
+    ],
+    "voltage_magnitude_pu": [
+      1.05,
+      1.05,
+      1.07,
+      1.0499999999998626,
+      0.9949893589439693,
+      1.0068520084465207
+    ],
+    "wall_seconds": 0.4179092920094263
+  },
+  "provenance": {
+    "parent": {
+      "path": "results/experiments/jabr_nesta_table_v_case6_ww_method_m_cycle_sdp_v4.json",
+      "sha256": "ad704e1b1dd89de35d11cf119fb5df42263e50ff0dc247c25f829ad56ecbd49a"
+    },
+    "preregistration": {
+      "path": "experiments/jabr_nesta_v5e_numerical_certificate_audit_preregistration.json",
+      "sha256": "3b800026f6dd7ce911080dc88b3a5f33f84435acbd1073580323961eae73fd23"
+    }
+  },
+  "relative_gap": 1.3569161021601093e-08,
+  "remaining_space_certified_lower_bound": 3147.7465419215846,
+  "retained_partitions": [
+    {
+      "certified_lower_bound": 3125.5299196374744,
+      "maximum_constraint_violation": 2.5682687065230423e-08,
+      "selector_tap": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "source": "v4_dual_audited_fixed_kocuk_partition"
+    }
+  ],
+  "root_cycle_sdp_cut_count": 12,
+  "schema_version": "jabr_nesta_v5e_numerical_certificate_audit_v1",
+  "status": "PASS_NUMERICALLY_AUDITED_CERTIFICATE",
+  "upper_bound": 3125.529962048294,
+  "wall_seconds": 2.830784291989403
+}

@@ -1,0 +1,33 @@
+{
+  "schema_version": "jabr_nesta_table_v_author_companion_validation_v1",
+  "validated_at_utc": "2026-08-13T00:27:22Z",
+  "source_directory_supplied_by_user": "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/case/OAOPF_DATA",
+  "vendored_directory": "data/jabr/2024",
+  "table_v_scope_file_count": 13,
+  "status": "PASS_13_OF_13_TABLE_V_DATA_FILES_BYTE_IDENTICAL",
+  "comparison_method": "cmp byte-for-byte plus SHA-256",
+  "files": {
+    "nesta_case3_lmbd_lc": "3e9f2144d146bd255d0bfdc66c04332d73016c427e4776ccca2e86f9ff880c21",
+    "nesta_case4_gs_lc": "b34a6894590b89232c141d9ae477427a04c99f2cb47705a7ab579f8e3258e324",
+    "nesta_case5_pjm_lc": "d5b0736dffa4ab08376febb2de1224106d4cea4792ed4a672a1d587452d85a66",
+    "nesta_case6_c_lc": "c1392bcf57d55a9bf5b4472ad0fecbe021791429589fc2c6db68a34f3faed526",
+    "nesta_case6_ww_lc": "58be055fdc6690d58fd5a6ff6e2f15013a21b46f7990a66d6e85c67695f1add2",
+    "nesta_case9_wscc_lc": "a021803040ea5835af93aa9089b78ef9ff04855a0b3606b5a52f38f805167781",
+    "nesta_case14_ieee_lc": "5b640472b977f8da777647265553642c7acb561866aec3f201d9cf92945edbf6",
+    "nesta_case24_ieee_rts_lc": "baca423a91cbe1cc968ce4945548378c3509987fc15474a27594b8d34d1cdf34",
+    "nesta_case29_edin_lc": "126d43ea8ff7ef99bc8ed9bb7627ff6585827576ce400ac3b3684772bdf38808",
+    "nesta_case30_as_lc": "89666ea58cbe137aaf9ceb946ea599010981d15aa1c7966e2516aae9fd47d03c",
+    "nesta_case30_fsr_lc": "5d429b432ca03e6a6f3f87441831cdb23d5df044cfabe4b5ccdf74dd15f1dd84",
+    "nesta_case30_ieee_lc": "330c2cbaa515e47e0fe49cbee9d6b5f30b0d871a51fcc7802ccd05a4df436780",
+    "nesta_case39_epri_lc": "ad3330e035521655c67665b1a9b66269ea3b550a55ae253c5428ff458393d07a"
+  },
+  "readme": {
+    "source_sha256": "62d376de6df976722a131fa4dc4706349510b1279cc99ac2a9676d03277d48d3",
+    "source_bytes": 308,
+    "vendored_sha256": "7282f6711aafbb4ee850a76c522ab31a169de2ac5e6be31842b78360425d2fd2",
+    "vendored_bytes": 309,
+    "status": "PASS_TEXT_IDENTICAL_EXCEPT_VENDORED_TRAILING_NEWLINE"
+  },
+  "scope_boundary": "Only the 13 companion files in the paper's Table V small-case scope are inputs to this comparison. Larger downloaded companion files were not read by any Method-M or Jabr reproduction runner.",
+  "mutation_boundary": "The downloaded directory was read only. No source file was copied over or substituted into a preregistered run because every in-scope vendored data file was already byte-identical."
+}

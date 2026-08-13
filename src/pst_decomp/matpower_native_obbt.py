@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from math import isfinite
-from typing import Sequence
+from typing import Literal, Sequence
 
 import gurobipy as gp
 from gurobipy import GRB
@@ -35,6 +35,9 @@ def build_native_gurobi_obbt_model(
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     solver_threads: int = 1,
     time_limit_seconds: float | None = None,
+    thermal_limit_model: Literal[
+        "apparent_power", "active_power"
+    ] = "apparent_power",
 ) -> NativeGurobiOBBTModel:
     """Build the fixed-tap Kocuk OBBT projection directly in Gurobi.
 
@@ -50,6 +53,11 @@ def build_native_gurobi_obbt_model(
         time_limit_seconds,
         "OBBT solver time limit",
     )
+    if thermal_limit_model not in {"apparent_power", "active_power"}:
+        raise ValueError(
+            "native OBBT thermal limit model must be apparent_power or "
+            "active_power"
+        )
 
     case = study.network
     model = gp.Model("matpower_native_gurobi_obbt")
@@ -159,14 +167,24 @@ def build_native_gurobi_obbt_model(
             s_variables,
             positions,
         )
-        flow_limit = (
+        active_flow_limit = (
             branch.rate_a_mva
             if branch.rate_a_mva > 0.0 else GRB.INFINITY
         )
         branch_flows = tuple(
             model.addVar(
-                lb=-flow_limit,
-                ub=flow_limit,
+                lb=(
+                    -active_flow_limit
+                    if flow_name in {"pf", "pt"}
+                    or thermal_limit_model == "apparent_power"
+                    else -GRB.INFINITY
+                ),
+                ub=(
+                    active_flow_limit
+                    if flow_name in {"pf", "pt"}
+                    or thermal_limit_model == "apparent_power"
+                    else GRB.INFINITY
+                ),
                 name=f"{flow_name}_{index}",
             )
             for flow_name in ("pf", "qf", "pt", "qt")
@@ -181,7 +199,10 @@ def build_native_gurobi_obbt_model(
                 name=f"{flow_name}_definition_{index}",
             )
         flows.append(branch_flows)
-        if branch.rate_a_mva > 0.0:
+        if (
+            branch.rate_a_mva > 0.0
+            and thermal_limit_model == "apparent_power"
+        ):
             pf, qf, pt, qt = branch_flows
             model.addQConstr(
                 pf * pf + qf * qf <= branch.rate_a_mva**2,

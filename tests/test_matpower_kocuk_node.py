@@ -1163,6 +1163,32 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertTrue(
             all(leaf.fixed_tap_obbt.problem_count > 0 for leaf in result.leaves)
         )
+        self.assertTrue(
+            all(
+                leaf.node.lower_bound
+                >= result.root_node.lower_bound - 1e-6
+                for leaf in result.leaves
+            )
+        )
+
+    def test_spatial_branch_and_bound_propagates_active_flow_semantics(self):
+        study = build_case5_study()
+
+        result = solve_matpower_fixed_tap_spatial_bnb(
+            study,
+            (-2,),
+            relative_gap_tolerance=1e-3,
+            max_nodes=1,
+            use_kocuk_callback_policy=False,
+            use_edge_minor_cuts=True,
+            use_angle_envelopes=True,
+            use_cycle_sdp=True,
+            max_wall_seconds=15.0,
+            ac_time_limit_seconds=5.0,
+            thermal_limit_model="active_power",
+        )
+
+        self.assertEqual(result.root_node.thermal_limit_model, "active_power")
 
     def test_spatial_result_propagates_obbt_solver_failures(self):
         study = build_case5_study()

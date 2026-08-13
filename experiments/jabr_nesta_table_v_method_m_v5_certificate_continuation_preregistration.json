@@ -1,0 +1,71 @@
+{
+  "registered_at": "2026-08-13T06:20:00+08:00",
+  "purpose": "Prospective continuation of the four open v4 Method-M intervals after a scale audit found that unscaled generator perspective and fixed-Kocuk rows produced excessive recovered-primal violations on the largest NESTA cases",
+  "classification": "PROSPECTIVE_NUMERICAL_EQUIVALENCE_AND_CERTIFICATE_CONTINUATION_AMENDMENT",
+  "extends": {
+    "path": "experiments/jabr_nesta_table_v_misocp_matrix_v4_preregistration.json",
+    "sha256": "2a1110cd7a403c983c57900c7757a8ba7bba02a586e48e0bd46d45556121fb8e"
+  },
+  "frozen_parent_results": {
+    "case5_pjm": "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_cycle_sdp_v4.json",
+    "case29_edin": "results/experiments/jabr_nesta_table_v_case29_edin_method_m_cycle_sdp_v4.json",
+    "case30_fsr": "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_cycle_sdp_v4.json",
+    "case39_epri": "results/experiments/jabr_nesta_table_v_case39_epri_method_m_cycle_sdp_v4.json"
+  },
+  "source_manifest": {
+    "path": "experiments/jabr_nesta_table_v_method_m_v5_source_manifest.json",
+    "sha256": "a7cc738e9badf39ab73b8ddeb621b80957acd25026b5301308bfbc9dcda36042"
+  },
+  "algorithm": {
+    "joint_model_equivalence": "Scale each generator perspective SOC by max(1,q*pmax^2), scale generator bounds and bus balances by their physical magnitudes/baseMVA, and add five global perspective tangent supports; the feasible set and objective are unchanged",
+    "fixed_model_equivalence": "Apply the analogous scale transformation to fixed-Kocuk generator bounds, quadratic-cost SOCs, thermal limits and bus balances",
+    "constraint_violation_gate": 1e-5,
+    "invalid_primal_policy": "A MISOCP incumbent or conic dual with recovered-primal violation above the gate is PARTIAL and cannot supply a certified bound",
+    "native_bound_only_policy": "When Gurobi reaches TIME_LIMIT, NODE_LIMIT or WORK_LIMIT with no incumbent, finite ObjBound minus 1e-6+1e-7*scale is retained only as a remaining-space bound; it is never treated as feasibility or a candidate",
+    "candidate_order": "Existing v4 candidates first; thereafter own continuous-root factorized best-first selector roundings, with own MISOCP feasible incumbent as fallback. No Jabr selector, enumeration result, or original-AC state from an unevaluated configuration enters the selector",
+    "partition_bound_priority": [
+      "independent original-AC global lower bound when status is OPTIMAL or a globally valid finite bound is available",
+      "numerically audited scaled fixed-Kocuk lower bound",
+      "coverage-certified fixed-configuration spatial branch-and-bound lower bound"
+    ],
+    "closure_tolerance_relative": 1e-5,
+    "thermal_limit_model": "active_power",
+    "truth_firewall": "PASS_NO_JABR_OR_ENUMERATION_TRUTH_IN_METHOD_M_MASTER"
+  },
+  "cases": {
+    "case5_pjm": {
+      "rule": "recompute the certificate using every v4 original-AC global ObjBound; no new candidate unless the remaining-space bound is below the incumbent",
+      "maximum_new_candidates": 2,
+      "spatial_max_nodes": 31
+    },
+    "case30_fsr": {
+      "rule": "revalidate all v4 fixed partitions and spatially branch only partitions whose audited root bound prevents 1e-5 closure",
+      "maximum_new_candidates": 2,
+      "spatial_max_nodes": 63
+    },
+    "case29_edin": {
+      "rule": "revalidate all v4 fixed partitions, then alternate remaining-space MISOCP bound and factorized continuous-root candidates",
+      "maximum_new_candidates": 6,
+      "spatial_max_nodes": 63
+    },
+    "case39_epri": {
+      "rule": "revalidate all v4 fixed partitions, then alternate remaining-space MISOCP bound and factorized continuous-root candidates",
+      "maximum_new_candidates": 6,
+      "spatial_max_nodes": 127
+    }
+  },
+  "budgets": {
+    "joint_root_seconds_per_iteration": 120,
+    "misocp_seconds_per_iteration": 300,
+    "fixed_root_seconds_per_configuration": 300,
+    "original_ac_seconds_per_new_configuration": 300,
+    "spatial_seconds_per_partition": 600,
+    "threads": 1
+  },
+  "analysis_rules": {
+    "negative_results": "Report every open interval and numerical downgrade as PARTIAL; do not revert to a favorable per-case formulation",
+    "timing": "Factual only; no speed claim",
+    "paper_edits": "none",
+    "overwrite_policy": "refuse to overwrite formal v5 artifacts"
+  }
+}

@@ -3,8 +3,10 @@ from __future__ import annotations
 import heapq
 import math
 import time
-from dataclasses import dataclass
-from typing import Sequence
+from dataclasses import dataclass, replace
+from typing import Literal, Sequence
+
+from cvxpy.error import SolverError
 
 from .matpower_acopf import (
     MatpowerACOPFSolveOptions,
@@ -170,6 +172,9 @@ def solve_matpower_fixed_tap_root_certificate(
     obbt_solver_threads: int = 1,
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     max_wall_seconds: float | None = None,
+    thermal_limit_model: Literal[
+        "apparent_power", "active_power"
+    ] = "apparent_power",
 ) -> MatpowerFixedTapRootCertificate:
     """Solve only the strong fixed-tap Kocuk root relaxation.
 
@@ -214,6 +219,7 @@ def solve_matpower_fixed_tap_root_certificate(
         initial_cycle_sdp_cuts=(),
         cut_id_namespace="fixed_tap_root_certificate",
         max_wall_seconds=wall_limit,
+        thermal_limit_model=thermal_limit_model,
     )
     solver_status = str(solve.node.solver_status)
     timed_out = _node_time_limit(solve)
@@ -283,11 +289,18 @@ def solve_matpower_fixed_tap_spatial_bnb(
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     max_wall_seconds: float | None = None,
     continuation_wall_fraction: float | None = None,
+    thermal_limit_model: Literal[
+        "apparent_power", "active_power"
+    ] = "apparent_power",
 ) -> MatpowerFixedTapSpatialBNBResult:
     if relative_gap_tolerance < 0.0 or angle_tolerance < 0.0:
         raise ValueError("spatial tolerances must be nonnegative")
     if min_solved_nodes < 1:
         raise ValueError("min_solved_nodes must be positive")
+    if thermal_limit_model not in {"apparent_power", "active_power"}:
+        raise ValueError(
+            "spatial thermal limit model must be apparent_power or active_power"
+        )
     if ac_warm_start is not None and not isinstance(
         ac_warm_start,
         MatpowerACOPFWarmStart,
@@ -346,6 +359,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
         initial_cycle_sdp_cuts=(),
         cut_id_namespace="node_root",
         max_wall_seconds=remaining,
+        thermal_limit_model=thermal_limit_model,
     )
     remaining = _remaining_seconds(deadline)
     if root_solve.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES:
@@ -364,7 +378,13 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 ac_time_limit_seconds,
                 remaining,
             ),
-            solve_options=ac_solve_options,
+            solve_options=(
+                ac_solve_options
+                if ac_solve_options is not None
+                else MatpowerACOPFSolveOptions(
+                    thermal_limit_model=thermal_limit_model
+                )
+            ),
             warm_start=(
                 ac_warm_start
                 if ac_warm_start is not None
@@ -480,7 +500,12 @@ def solve_matpower_fixed_tap_spatial_bnb(
         ):
             terminal += (_with_termination(leaf, "bound"),)
             continue
-        branch = _branch_variable(leaf.node, leaf.bounds)
+        effective_parent_bounds = (
+            leaf.fixed_tap_obbt.bounds
+            if leaf.fixed_tap_obbt is not None
+            else leaf.bounds
+        )
+        branch = _branch_variable(leaf.node, effective_parent_bounds)
         node_budget_hit = max_nodes is not None and solved_nodes + 2 > max_nodes
         if (
             branch is None
@@ -493,48 +518,67 @@ def solve_matpower_fixed_tap_spatial_bnb(
         variable, split_value = branch
         local_obbt_branch_indices = _local_obbt_branch_indices(study, variable)
         child_solves: tuple[tuple[Bounds, _NodeSolve], ...] = ()
-        split_bounds = _split_bounds(leaf.bounds, variable, split_value)
+        coverage_split_bounds = _split_bounds(
+            leaf.bounds, variable, split_value
+        )
+        solve_split_bounds = _split_bounds(
+            effective_parent_bounds, variable, split_value
+        )
+        child_pairs = tuple(zip(coverage_split_bounds, solve_split_bounds))
         branch_timed_out = False
         branch_solver_failed = False
-        for child_index, child_bounds in enumerate(split_bounds):
+        for child_index, (coverage_bounds, solve_bounds) in enumerate(
+            child_pairs
+        ):
             remaining = _remaining_seconds(continuation_deadline)
             if remaining is not None and remaining <= 0.0:
                 branch_timed_out = True
                 break
             child_budget = (
-                remaining / (len(split_bounds) - child_index)
+                remaining / (len(child_pairs) - child_index)
                 if remaining is not None
                 else None
             )
-            child = _solve_node(
-                study,
-                taps,
-                child_bounds,
-                use_obbt_bound_tightening=use_obbt_bound_tightening,
-                use_obbt_dual_improvement=use_obbt_dual_improvement,
-                use_edge_minor_cuts=use_edge_minor_cuts,
-                use_angle_envelopes=use_angle_envelopes,
-                use_cycle_mccormick=use_cycle_mccormick,
-                use_cycle_discretized_mccormick=use_cycle_discretized_mccormick,
-                use_cycle_sdp=use_cycle_sdp,
-                max_cut_rounds=max_cut_rounds,
-                cut_tolerance=cut_tolerance,
-                solver_name=solver_name,
-                obbt_solver_name=obbt_solver_name,
-                obbt_solver_threads=obbt_solver_threads,
-                parametric_obbt_cuts=parametric_obbt_cuts,
-                obbt_branch_indices=local_obbt_branch_indices,
-                cycle_branch_indices=(
-                    int(variable.rsplit("_", 1)[1]),
-                ),
-                initial_cycle_mccormick_cuts=leaf.cycle_mccormick_cuts,
-                initial_cycle_discretized_mccormick_cuts=(
-                    leaf.cycle_discretized_mccormick_cuts
-                ),
-                initial_cycle_sdp_cuts=leaf.cycle_sdp_cuts,
-                cut_id_namespace=f"node_{leaf.leaf_id}_child_{child_index}",
-                max_wall_seconds=child_budget,
-            )
+            try:
+                child = _solve_node(
+                    study,
+                    taps,
+                    solve_bounds,
+                    use_obbt_bound_tightening=use_obbt_bound_tightening,
+                    use_obbt_dual_improvement=use_obbt_dual_improvement,
+                    use_edge_minor_cuts=use_edge_minor_cuts,
+                    use_angle_envelopes=use_angle_envelopes,
+                    use_cycle_mccormick=use_cycle_mccormick,
+                    use_cycle_discretized_mccormick=(
+                        use_cycle_discretized_mccormick
+                    ),
+                    use_cycle_sdp=use_cycle_sdp,
+                    max_cut_rounds=max_cut_rounds,
+                    cut_tolerance=cut_tolerance,
+                    solver_name=solver_name,
+                    obbt_solver_name=obbt_solver_name,
+                    obbt_solver_threads=obbt_solver_threads,
+                    parametric_obbt_cuts=parametric_obbt_cuts,
+                    obbt_branch_indices=local_obbt_branch_indices,
+                    cycle_branch_indices=(
+                        int(variable.rsplit("_", 1)[1]),
+                    ),
+                    initial_cycle_mccormick_cuts=(
+                        leaf.cycle_mccormick_cuts
+                    ),
+                    initial_cycle_discretized_mccormick_cuts=(
+                        leaf.cycle_discretized_mccormick_cuts
+                    ),
+                    initial_cycle_sdp_cuts=leaf.cycle_sdp_cuts,
+                    cut_id_namespace=(
+                        f"node_{leaf.leaf_id}_child_{child_index}"
+                    ),
+                    max_wall_seconds=child_budget,
+                    thermal_limit_model=thermal_limit_model,
+                )
+            except SolverError:
+                branch_solver_failed = True
+                break
             if child.node.solver_status not in CERTIFIED_NODE_STATUSES:
                 branch_timed_out = (
                     _node_time_limit(child)
@@ -542,7 +586,36 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 )
                 branch_solver_failed = not branch_timed_out
                 break
-            child_solves += ((child_bounds, child),)
+            if (
+                child.node.solver_status in SOLVED_STATUSES
+                and not math.isfinite(child.node.lower_bound)
+            ):
+                branch_timed_out = (
+                    _node_time_limit(child)
+                    or _deadline_reached(continuation_deadline)
+                )
+                branch_solver_failed = not branch_timed_out
+                break
+            if (
+                child.node.solver_status in SOLVED_STATUSES
+                and math.isfinite(child.node.lower_bound)
+                and math.isfinite(leaf.node.lower_bound)
+                and child.node.lower_bound < leaf.node.lower_bound
+            ):
+                inherited_node = replace(
+                    child.node,
+                    lower_bound=leaf.node.lower_bound,
+                    lower_bound_source=(
+                        child.node.lower_bound_source
+                        + "+inherited_parent_certified_bound"
+                    ),
+                )
+                child = _NodeSolve(
+                    inherited_node,
+                    replace(child.loop, node=inherited_node),
+                    child.obbt,
+                )
+            child_solves += ((coverage_bounds, child),)
         if branch_timed_out or branch_solver_failed or len(child_solves) != 2:
             budget_stopped = budget_stopped or branch_timed_out
             continuation_stopped = (
@@ -676,6 +749,7 @@ def _solve_node(
     initial_cycle_sdp_cuts,
     cut_id_namespace,
     max_wall_seconds,
+    thermal_limit_model,
 ) -> _NodeSolve:
     wall_limit = _normalise_wall_limit(max_wall_seconds)
     start = time.perf_counter()
@@ -684,7 +758,12 @@ def _solve_node(
     solve_bounds = bounds
     remaining = _remaining_seconds(deadline)
     if remaining is not None and remaining <= 0.0:
-        return _expired_node_solve(study, taps, solver_name)
+        return _expired_node_solve(
+            study,
+            taps,
+            solver_name,
+            thermal_limit_model=thermal_limit_model,
+        )
     if use_obbt_bound_tightening:
         obbt_budget = _obbt_budget(remaining)
         obbt = solve_matpower_obbt_bounds(
@@ -698,11 +777,18 @@ def _solve_node(
             max_wall_seconds=obbt_budget,
             solver_name=obbt_solver_name,
             solver_threads=obbt_solver_threads,
+            thermal_limit_model=thermal_limit_model,
         )
         solve_bounds = obbt.bounds
     remaining = _remaining_seconds(deadline)
     if remaining is not None and remaining <= 0.0:
-        return _expired_node_solve(study, taps, solver_name, obbt=obbt)
+        return _expired_node_solve(
+            study,
+            taps,
+            solver_name,
+            obbt=obbt,
+            thermal_limit_model=thermal_limit_model,
+        )
     loop = solve_matpower_kocuk_root_cut_loop(
         study,
         taps,
@@ -724,6 +810,7 @@ def _solve_node(
         initial_cycle_sdp_cuts=initial_cycle_sdp_cuts,
         cut_id_namespace=cut_id_namespace,
         max_wall_seconds=remaining,
+        thermal_limit_model=thermal_limit_model,
     )
     return _NodeSolve(loop.node, loop, obbt)
 
@@ -986,11 +1073,13 @@ def _expired_node_solve(
     solver_name,
     *,
     obbt=None,
+    thermal_limit_model="apparent_power",
 ) -> _NodeSolve:
     node = build_matpower_kocuk_unsolved_result(
         study,
         taps,
         solver_name=solver_name,
+        thermal_limit_model=thermal_limit_model,
     )
     loop = MatpowerKocukCutLoopResult(
         node=node,

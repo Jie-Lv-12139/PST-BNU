@@ -1,0 +1,46 @@
+{
+  "registered_at": "2026-08-13T07:25:00+08:00",
+  "purpose": "Numerically re-audit the five otherwise passing v4 rows whose stored MISOCP recovered-primal residual exceeded the later uniform 1e-5 gate; retain the independently AC-verified incumbent and audited fixed partitions, but recompute the remaining-space bound with the scale-equivalent model",
+  "classification": "PROSPECTIVE_NUMERICAL_CERTIFICATE_REVALIDATION",
+  "trigger_rule": "v4 certificate passed at relative gap <=1e-5 but at least one stored MISOCP maximum constraint violation exceeded 1e-5",
+  "constraint_violation_gate": 1e-5,
+  "closure_tolerance_relative": 1e-5,
+  "budgets": {
+    "joint_root_seconds": 120,
+    "misocp_seconds": 600,
+    "threads": 1
+  },
+  "parents": {
+    "nesta_case6_ww": {
+      "path": "results/experiments/jabr_nesta_table_v_case6_ww_method_m_cycle_sdp_v4.json",
+      "sha256": "ad704e1b1dd89de35d11cf119fb5df42263e50ff0dc247c25f829ad56ecbd49a"
+    },
+    "nesta_case9_wscc": {
+      "path": "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_cycle_sdp_v4.json",
+      "sha256": "4c3ff977fcd346d43b31b4d1d57b6016aad9bf4b02329412627c362c5ae30e61"
+    },
+    "nesta_case24_ieee_rts": {
+      "path": "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_cycle_sdp_v4.json",
+      "sha256": "4f3770f6c1fc3bdd0e2bbc013ce9e083d9cbfeae6e0bf24a0b9994b54430aa0d"
+    },
+    "nesta_case30_as": {
+      "path": "results/experiments/jabr_nesta_table_v_case30_as_method_m_cycle_sdp_v4.json",
+      "sha256": "c5ddbd3b0ffe4087e5f0e4de1ba4c245ea10dc1a2a12e6dd441b1bac04710834"
+    },
+    "nesta_case30_ieee": {
+      "path": "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_cycle_sdp_v4.json",
+      "sha256": "f3640fd1ec6ced3bdbb9dbf10a28ce37e10ca7f300edce52d15ea6e596759d12"
+    }
+  },
+  "frozen_sources": {
+    "experiments/run_jabr_nesta_v5e_numerical_certificate_audit.py": "b7ed02ec6d91f2fc5df48507e974471d4407eb73ded3b583ed08d5450b48a7fc",
+    "src/pst_decomp/jabr_joint_root.py": "02cda1a5935c72af69508d4153a24a18d39275cb782714f56682fda03853ff46",
+    "src/pst_decomp/matpower_kocuk.py": "4f1042b4f77200a135b1b867b972cda3b8a5efeb01fa7797db6bdd10a835b2db",
+    "src/pst_decomp/matpower_kocuk_cost.py": "0f17a8290150cf323f02951d3c689b0cc1e6092fbdb36b2849491b3102971f55",
+    "data/jabr/2024/manifest.json": "ae0df7872116c0a968b023b8dfb2477a350239404788935df0a7129068bda30b",
+    "data/jabr/2024/table_v_discrete_controls.json": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "data/nesta/v0.7.0/manifest.json": "dd19c7aae9aabcec49ea7081ccfe5a1c3197decc203c31e3d2776c04315a0a1f"
+  },
+  "information_firewall": "No Jabr selector, paper objective, enumeration result, or unevaluated original-AC state is read",
+  "overwrite_policy": "refuse to overwrite any formal v5e output"
+}

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import heapq
 import time
 import warnings
 from dataclasses import dataclass
@@ -39,6 +40,8 @@ from .ring_socp_duals import audit_problem_duals
 
 JOINT_DUAL_ABSOLUTE_SAFETY = 1e-8
 JOINT_DUAL_RELATIVE_SAFETY = 1e-8
+JOINT_MAXIMUM_CONSTRAINT_VIOLATION = 1e-5
+JOINT_COST_PERSPECTIVE_TANGENT_COUNT = 5
 
 
 @dataclass(frozen=True)
@@ -104,6 +107,10 @@ class JabrJointMISOCPResult:
     wall_seconds: float
     thermal_limit_model: str = "active_power"
     cycle_sdp_cut_count: int = 0
+    primal_numerically_valid: bool = False
+    native_bound_only_certified: bool = False
+    mip_focus: str = "balanced"
+    initial_selector_tap_used: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -130,6 +137,7 @@ def solve_jabr_joint_root(
     *,
     time_limit_seconds: float = 15.0,
     fixed_selector_tap: Sequence[int] | None = None,
+    excluded_selector_taps: Sequence[Sequence[int]] = (),
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
 ) -> JabrJointRootResult:
     if not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0.0:
@@ -140,12 +148,19 @@ def solve_jabr_joint_root(
         if fixed_selector_tap is None
         else selector_study.validate_tap_vector(fixed_selector_tap)
     )
+    excluded = tuple(
+        selector_study.validate_tap_vector(tap)
+        for tap in excluded_selector_taps
+    )
+    if len(frozenset(excluded)) != len(excluded):
+        raise ValueError("joint-root exclusions must be unique")
     model = _build_joint_model(
         network,
         controls,
         selector_study,
         fixed_tap,
         selector_integral=False,
+        excluded_taps=excluded,
         cycle_sdp_cuts=cycle_sdp_cuts,
     )
     started = time.perf_counter()
@@ -172,11 +187,13 @@ def solve_jabr_joint_root(
         getattr(constraint, "dual_value", None) is None
         for constraint in model.constraints
     )
+    maximum_violation = _maximum_constraint_violation(model.constraints)
     dual_valid = (
         solver_status in {"optimal", "optimal_inaccurate"}
         and missing_duals == 0
         and math.isfinite(primal)
         and math.isfinite(dual)
+        and maximum_violation <= JOINT_MAXIMUM_CONSTRAINT_VIOLATION
         and (
             gap <= 1e-4
             or gap / max(1.0, abs(primal), abs(dual)) <= 1e-6
@@ -198,13 +215,6 @@ def solve_jabr_joint_root(
     )
     fractionality = max(
         (min(abs(value), abs(1.0 - value)) for value in raw_selector),
-        default=float("inf"),
-    )
-    maximum_violation = max(
-        (
-            float(np.max(np.asarray(constraint.violation(), dtype=float)))
-            for constraint in model.constraints
-        ),
         default=float("inf"),
     )
     return JabrJointRootResult(
@@ -236,6 +246,7 @@ def solve_jabr_joint_root_cycle_sdp_loop(
     time_limit_seconds: float = 60.0,
     max_cut_rounds: int = 8,
     cut_tolerance: float = 1e-7,
+    excluded_selector_taps: Sequence[Sequence[int]] = (),
 ) -> tuple[JabrJointRootResult, tuple[RingCycleSDPCut, ...]]:
     """Separate globally valid network-only cycle-SDP rows at the root."""
     if max_cut_rounds < 0:
@@ -251,6 +262,7 @@ def solve_jabr_joint_root_cycle_sdp_loop(
         network,
         controls,
         time_limit_seconds=max(0.01, deadline - time.perf_counter()),
+        excluded_selector_taps=excluded_selector_taps,
     )
     for round_index in range(max_cut_rounds):
         if time.perf_counter() >= deadline:
@@ -269,6 +281,10 @@ def solve_jabr_joint_root_cycle_sdp_loop(
             selector_study,
             fixed_tap=None,
             selector_integral=False,
+            excluded_taps=tuple(
+                selector_study.validate_tap_vector(tap)
+                for tap in excluded_selector_taps
+            ),
             cycle_sdp_cuts=active,
         )
         with warnings.catch_warnings():
@@ -306,6 +322,7 @@ def solve_jabr_joint_root_cycle_sdp_loop(
             network,
             controls,
             time_limit_seconds=remaining,
+            excluded_selector_taps=excluded_selector_taps,
             cycle_sdp_cuts=candidate,
         )
         if candidate_result.status != "PASS_CERTIFIED_JOINT_ROOT":
@@ -338,6 +355,8 @@ def solve_jabr_joint_misocp(
     verbose: bool = False,
     excluded_selector_taps: Sequence[Sequence[int]] = (),
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
+    mip_focus: Literal["balanced", "feasibility", "bound"] = "balanced",
+    initial_selector_tap: Sequence[int] | None = None,
 ) -> JabrJointMISOCPResult:
     """Solve the integer-selector Kocuk master without using OA/AC truth."""
     if not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0.0:
@@ -349,6 +368,8 @@ def solve_jabr_joint_misocp(
         raise ValueError("joint MISOCP relative gap must be finite and nonnegative")
     if not isinstance(threads, int) or threads <= 0:
         raise ValueError("joint MISOCP threads must be a positive integer")
+    if mip_focus not in {"balanced", "feasibility", "bound"}:
+        raise ValueError("joint MISOCP focus must be balanced, feasibility, or bound")
     selector_study = build_jabr_selector_study(network, controls)
     excluded = tuple(
         selector_study.validate_tap_vector(tap)
@@ -356,6 +377,13 @@ def solve_jabr_joint_misocp(
     )
     if len(frozenset(excluded)) != len(excluded):
         raise ValueError("joint MISOCP exclusions must be unique")
+    initial = (
+        None
+        if initial_selector_tap is None
+        else selector_study.validate_tap_vector(initial_selector_tap)
+    )
+    if initial is not None and initial in excluded:
+        raise ValueError("joint MISOCP initial selector tap is excluded")
     model = _build_joint_model(
         network,
         controls,
@@ -372,7 +400,20 @@ def solve_jabr_joint_misocp(
         "TimeLimit": float(time_limit_seconds),
         "Threads": int(threads),
         "OutputFlag": 1 if verbose else 0,
+        "FeasibilityTol": 1e-9,
+        "IntFeasTol": 1e-9,
+        "BarQCPConvTol": 1e-9,
     }
+    if mip_focus == "feasibility":
+        solve_options.update({"MIPFocus": 1, "Heuristics": 0.5})
+    elif mip_focus == "bound":
+        solve_options.update({"MIPFocus": 3, "Heuristics": 0.01})
+    if initial is not None:
+        model.selector.value = np.asarray(
+            selector_study.selector_layout.encode(initial),
+            dtype=float,
+        )
+        solve_options["warm_start"] = True
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
         model.problem.solve(**solve_options)
@@ -420,13 +461,7 @@ def solve_jabr_joint_misocp(
         for flow in model.flows
     )
     maximum_violation = (
-        max(
-            (
-                float(np.max(np.asarray(constraint.violation(), dtype=float)))
-                for constraint in model.constraints
-            ),
-            default=0.0,
-        )
+        _maximum_constraint_violation(model.constraints)
         if raw_selector else float("inf")
     )
     positions = {
@@ -466,9 +501,20 @@ def solve_jabr_joint_misocp(
         abs(best_bound) if math.isfinite(best_bound) else 1.0,
     )
     bound_safety_margin = 1e-6 + 1e-7 * bound_scale
+    numerically_valid = bool(raw_selector) and (
+        maximum_violation <= JOINT_MAXIMUM_CONSTRAINT_VIOLATION
+    )
+    native_bound_only_certified = (
+        not raw_selector
+        and solution_count == 0
+        and solver_status_code in {9, 10, 15}
+        and math.isfinite(best_bound)
+    )
     certified_best_bound = (
         best_bound - bound_safety_margin
-        if math.isfinite(best_bound) else float("-inf")
+        if math.isfinite(best_bound)
+        and (numerically_valid or native_bound_only_certified)
+        else float("-inf")
     )
     relative_gap = (
         max(0.0, objective - best_bound) / max(abs(objective), 1.0)
@@ -478,6 +524,10 @@ def solve_jabr_joint_misocp(
     integral = bool(raw_selector) and fractionality <= 1e-6
     if solver_status == "infeasible":
         status = "PASS_MISOCP_INFEASIBLE"
+    elif raw_selector and not numerically_valid:
+        status = "PARTIAL_MISOCP_NUMERICAL_VIOLATION"
+    elif native_bound_only_certified:
+        status = "PARTIAL_MISOCP_BOUND_ONLY"
     elif solver_status == "optimal" and integral:
         status = "PASS_OPTIMAL_MISOCP"
     elif integral and math.isfinite(best_bound):
@@ -511,7 +561,72 @@ def solve_jabr_joint_misocp(
         inf_or_unbd_disambiguation_used=disambiguation_used,
         wall_seconds=wall,
         cycle_sdp_cut_count=model.cycle_sdp_cut_count,
+        primal_numerically_valid=numerically_valid,
+        native_bound_only_certified=native_bound_only_certified,
+        mip_focus=mip_focus,
+        initial_selector_tap_used=initial or (),
     )
+
+
+def rank_jabr_joint_selector_taps(
+    selector_study: JabrSelectorStudy,
+    selector_values: Sequence[float],
+    *,
+    excluded_selector_taps: Sequence[Sequence[int]] = (),
+    maximum_candidates: int = 16,
+) -> tuple[tuple[int, ...], ...]:
+    """Return best-first root roundings without materializing the Cartesian set."""
+    if not isinstance(maximum_candidates, int) or maximum_candidates <= 0:
+        raise ValueError("maximum selector candidates must be a positive integer")
+    values = tuple(float(value) for value in selector_values)
+    layout = selector_study.selector_layout
+    if len(values) != layout.width:
+        raise ValueError("joint selector rounding width mismatch")
+    excluded = frozenset(
+        selector_study.validate_tap_vector(tap)
+        for tap in excluded_selector_taps
+    )
+    orders = []
+    penalties = []
+    for device_index, size in enumerate(layout.block_sizes):
+        block = layout.block_slice(device_index)
+        ranked = tuple(
+            sorted(
+                range(size),
+                key=lambda state: (-values[block.start + state], state),
+            )
+        )
+        orders.append(ranked)
+        penalties.append(tuple(
+            -math.log(max(1e-15, min(1.0, values[block.start + state])))
+            for state in ranked
+        ))
+    origin = tuple(0 for _ in orders)
+    heap = [(sum(row[0] for row in penalties), origin)]
+    queued = {origin}
+    ranked_taps = []
+    while heap and len(ranked_taps) < maximum_candidates:
+        _score, ranks = heapq.heappop(heap)
+        tap = tuple(
+            orders[index][rank]
+            for index, rank in enumerate(ranks)
+        )
+        if tap not in excluded:
+            ranked_taps.append(tap)
+        for index, rank in enumerate(ranks):
+            if rank + 1 >= len(orders[index]):
+                continue
+            child = ranks[:index] + (rank + 1,) + ranks[index + 1:]
+            if child in queued:
+                continue
+            queued.add(child)
+            child_score = (
+                _score
+                - penalties[index][rank]
+                + penalties[index][rank + 1]
+            )
+            heapq.heappush(heap, (child_score, child))
+    return tuple(ranked_taps)
 
 
 def validate_joint_pure_point(
@@ -614,27 +729,63 @@ def _build_joint_model(
         off_index = layout.block_slice(index).start
         on_index = off_index + 1
         alpha = selector[on_index]
+        p_scale = max(1.0, abs(float(generator.pmax_mw)))
+        q_scale = max(
+            1.0,
+            abs(float(generator.qmin_mvar)),
+            abs(float(generator.qmax_mvar)),
+        )
         constraints.extend((
-            pg[index] >= 0.2 * generator.pmax_mw * alpha,
-            pg[index] <= generator.pmax_mw * alpha,
-            qg[index] >= generator.qmin_mvar * alpha,
-            qg[index] <= generator.qmax_mvar * alpha,
+            pg[index] / p_scale
+            >= 0.2 * generator.pmax_mw / p_scale * alpha,
+            pg[index] / p_scale
+            <= generator.pmax_mw / p_scale * alpha,
+            qg[index] / q_scale
+            >= generator.qmin_mvar / q_scale * alpha,
+            qg[index] / q_scale
+            <= generator.qmax_mvar / q_scale * alpha,
         ))
         quadratic, linear, constant = (
             (0.0,) * (3 - len(cost.coefficients)) + cost.coefficients
         )
         if quadratic > 1e-12:
-            epigraph = cp.Variable(name=f"jabr_joint_cost_{index}")
+            # Scale the perspective cone so both scalar SOC coordinates remain
+            # O(1) over the generator's complete on-domain.  This is exactly
+            # equivalent to e * alpha >= q * pg**2 with e = scale * z; it only
+            # avoids the severe q/pg/epigraph imbalance observed on case29 and
+            # case39.  The tangent rows are globally valid supports of the same
+            # perspective and improve the mixed-integer root without using an
+            # AC or enumerated configuration.
+            pmax = max(float(generator.pmax_mw), 1e-9)
+            pmin = 0.2 * pmax
+            cost_scale = max(1.0, float(quadratic) * pmax**2)
+            scaled_epigraph = cp.Variable(
+                nonneg=True,
+                name=f"jabr_joint_scaled_cost_{index}",
+            )
             constraints.append(
                 cp.SOC(
-                    epigraph + alpha,
+                    scaled_epigraph + alpha,
                     cp.hstack((
-                        2.0 * math.sqrt(quadratic) * pg[index],
-                        epigraph - alpha,
+                        2.0 * math.sqrt(quadratic / cost_scale) * pg[index],
+                        scaled_epigraph - alpha,
                     )),
                 )
             )
-            objective += epigraph
+            for anchor in np.linspace(
+                pmin,
+                pmax,
+                JOINT_COST_PERSPECTIVE_TANGENT_COUNT,
+            ):
+                constraints.append(
+                    scaled_epigraph
+                    >= (
+                        2.0 * quadratic * float(anchor) * pg[index]
+                        - quadratic * float(anchor) ** 2 * alpha
+                    )
+                    / cost_scale
+                )
+            objective += cost_scale * scaled_epigraph
         objective += linear * pg[index] + constant * alpha
 
     shunt_injections = [0.0 for _ in network.buses]
@@ -753,10 +904,10 @@ def _build_joint_model(
         )
         if branch.rate_a_mva > 0.0:
             constraints.extend((
-                pf >= -branch.rate_a_mva,
-                pf <= branch.rate_a_mva,
-                pt >= -branch.rate_a_mva,
-                pt <= branch.rate_a_mva,
+                pf / branch.rate_a_mva >= -1.0,
+                pf / branch.rate_a_mva <= 1.0,
+                pt / branch.rate_a_mva >= -1.0,
+                pt / branch.rate_a_mva <= 1.0,
             ))
         flows.append((pf, qf, pt, qt))
 
@@ -796,12 +947,23 @@ def _build_joint_model(
             flows[index][3] for index in incoming
         )
         constraints.append(
-            sum(pg[index] for index in generators) - bus.pd_mw
-            == p_flow + bus.gs_mw_at_1pu * v_sq[bus_index]
+            (
+                sum(pg[index] for index in generators) - bus.pd_mw
+                - p_flow - bus.gs_mw_at_1pu * v_sq[bus_index]
+            )
+            / network.base_mva
+            == 0.0
         )
         constraints.append(
-            sum(qg[index] for index in generators) + shunt_injections[bus_index] - bus.qd_mvar
-            == q_flow - bus.bs_mvar_at_1pu * v_sq[bus_index]
+            (
+                sum(qg[index] for index in generators)
+                + shunt_injections[bus_index]
+                - bus.qd_mvar
+                - q_flow
+                + bus.bs_mvar_at_1pu * v_sq[bus_index]
+            )
+            / network.base_mva
+            == 0.0
         )
     # The unrestricted economic-dispatch floor is a redundant exact lower row
     # that improves numerical dual reconstruction without changing feasibility.
@@ -829,6 +991,22 @@ def _variable_values(variable: cp.Variable) -> tuple[float, ...]:
     if variable.value is None:
         return ()
     return tuple(float(value) for value in np.asarray(variable.value).ravel())
+
+
+def _maximum_constraint_violation(constraints: Sequence) -> float:
+    maximum = 0.0
+    for constraint in constraints:
+        try:
+            violation = constraint.violation()
+        except (ValueError, TypeError):
+            return float("inf")
+        if violation is None:
+            return float("inf")
+        values = np.asarray(violation, dtype=float)
+        if not np.all(np.isfinite(values)):
+            return float("inf")
+        maximum = max(maximum, float(np.max(values, initial=0.0)))
+    return maximum
 
 
 def _expression_scalar_value(value, *, missing=float("nan")):

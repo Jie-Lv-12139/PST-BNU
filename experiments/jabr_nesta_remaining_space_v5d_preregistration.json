@@ -1,0 +1,45 @@
+{
+  "registered_at": "2026-08-13T07:09:00+08:00",
+  "purpose": "Prospective additive continuation for the two still-open large Jabr Table-V Method-M certificates after diagnosing non-monotone bookkeeping and indirect candidate partitioning in the immutable v5 run",
+  "classification": "PROSPECTIVE_SEARCH_CONTROL_CORRECTION_AFTER_V5_DIAGNOSTIC",
+  "method_changes": {
+    "monotone_bound_inheritance": "After excluding a configuration, the new remaining domain is a subset of the previous remaining domain, so the maximum of the inherited and newly computed certified lower bounds is retained",
+    "candidate_priority": "Partition the current Method-M MISOCP relaxation incumbent first; use the factorized continuous-root best-first rounding only when the MISOCP has no new incumbent",
+    "proof_based_ac_skip": "If the audited fixed-configuration Kocuk lower bound already dominates the current independently AC-feasible incumbent, retain the partition bound without an original-AC solve",
+    "truth_firewall": "No Jabr selector, paper objective, enumeration result, or unevaluated original-AC state is read"
+  },
+  "closure_tolerance_relative": 1e-5,
+  "cases": {
+    "case29_edin": {
+      "maximum_new_partitions": 12
+    },
+    "case39_epri": {
+      "maximum_new_partitions": 16
+    }
+  },
+  "budgets": {
+    "joint_root_seconds": 120,
+    "misocp_seconds": 300,
+    "fixed_root_seconds": 300,
+    "original_ac_seconds": 300,
+    "threads": 1
+  },
+  "parents": {
+    "case29_edin": "PENDING_PARENT_COMPLETION_HASH",
+    "case39_epri": "c8e1eca257fdaf2369b2acfdf53741a69a1044e743deba54adf9abf7ed5f8ced"
+  },
+  "frozen_sources": {
+    "experiments/run_jabr_nesta_remaining_space_v5d.py": "842d811347ff45775959679c6d476a62352076a6da18c67528caf6afac5e8a55",
+    "src/pst_decomp/jabr_joint_root.py": "02cda1a5935c72af69508d4153a24a18d39275cb782714f56682fda03853ff46",
+    "src/pst_decomp/matpower_kocuk.py": "4f1042b4f77200a135b1b867b972cda3b8a5efeb01fa7797db6bdd10a835b2db",
+    "src/pst_decomp/matpower_kocuk_cost.py": "0f17a8290150cf323f02951d3c689b0cc1e6092fbdb36b2849491b3102971f55",
+    "src/pst_decomp/matpower_native_obbt.py": "c2551ebd357c02e63519af4a63d628da1a3ff446e334131f56829f4794d9649c",
+    "src/pst_decomp/matpower_obbt.py": "501b6d07c96962910571804c58f5e1081c82551ec5b5547c971c225909affd26",
+    "src/pst_decomp/matpower_spatial_bnb.py": "ced6b56a038ce4ab4e8cc46f988e378f0b5947a27376aa12c7243cbd1abdba83",
+    "experiments/jabr_nesta_table_v_method_m_v5_certificate_continuation_preregistration.json": "d0a69c58e3ad1359fbe0e731326d2285993756b1de5941551555940aca3a8a6a",
+    "data/jabr/2024/manifest.json": "ae0df7872116c0a968b023b8dfb2477a350239404788935df0a7129068bda30b",
+    "data/jabr/2024/table_v_discrete_controls.json": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "data/nesta/v0.7.0/manifest.json": "dd19c7aae9aabcec49ea7081ccfe5a1c3197decc203c31e3d2776c04315a0a1f"
+  },
+  "overwrite_policy": "refuse to overwrite any formal v5d output"
+}

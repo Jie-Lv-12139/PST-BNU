@@ -1,0 +1,76 @@
+{
+  "acceptance_checks": {
+    "all_infeasible_leaves_certified": true,
+    "coverage_pass": true,
+    "finite_lower_bound": true,
+    "no_missing_dual_leaf": true,
+    "no_unclassified_leaf": true,
+    "solved_leaf_residual_pass": true
+  },
+  "certificate_status": "PARTIAL_OPEN_INTERVAL",
+  "finished_at_utc": "2026-08-12T22:27:25.028682+00:00",
+  "global_lower_bound": 574.2611167904917,
+  "parent_partition_bound": 574.2600772908844,
+  "provenance": {
+    "parent": {
+      "path": "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5.json",
+      "sha256": "685a2eeae5ed20096fdda974c27c16f41737ecb129c509e23e80a9bb47f519d9"
+    },
+    "preregistration": {
+      "path": "experiments/jabr_nesta_case30_fsr_v5b_spatial_preregistration.json",
+      "sha256": "1b66bd8618cfc6f60ffee7d7209a8fcc584bebdc8f5fa7b5bf8d71b0168a44b3"
+    },
+    "runner": {
+      "path": "experiments/run_jabr_nesta_case30_fsr_v5b_spatial.py",
+      "sha256": "8b8c7aa744aaec0af3c99d8447a799394f10b43278e54239a86e3540548cc6a3"
+    }
+  },
+  "relative_gap": 1.002362893976699e-05,
+  "replacement_partition_bound": 574.2611167904917,
+  "schema_version": "jabr_nesta_case30_fsr_method_m_v5b_spatial_v1",
+  "spatial": {
+    "certified_infeasible_leaf_count": 1,
+    "certified_lower_bound": 574.2611167904917,
+    "coverage": {
+      "all_inside_root": true,
+      "has_overlap": false,
+      "leaf_count": 64,
+      "leaf_volume": 5.051617019916227e-18,
+      "max_depth": 63,
+      "normalized_leaf_volume": 1.0,
+      "relative_volume_gap": 0.0,
+      "root_volume": 5.051617019916221e-18,
+      "same_dimensions": true,
+      "status": "PASS",
+      "volume_gap": 5.3926038442842604e-33
+    },
+    "leaf_count": 64,
+    "maximum_solved_leaf_constraint_violation": 2.0574094407298944e-07,
+    "missing_dual_leaf_count": 0,
+    "relative_gap": 1.002362893798529e-05,
+    "solved_leaf_count": 63,
+    "solved_nodes": 127,
+    "status": "NODE_LIMIT_OR_STALLED",
+    "unclassified_leaf_count": 0,
+    "upper_bound": 574.2668730285383,
+    "wall_seconds": 895.3530081659846
+  },
+  "spatial_bound_accepted": true,
+  "status": "PARTIAL_CASE30_FSR_V5B_SPATIAL",
+  "target_selector_tap": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1
+  ],
+  "upper_bound": 574.2668730285393
+}

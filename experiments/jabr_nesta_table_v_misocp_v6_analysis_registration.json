@@ -1,0 +1,198 @@
+{
+  "schema_version": "jabr_nesta_table_v_misocp_v6_analysis_registration_v1",
+  "registered_at_utc": "2026-08-13T00:36:00Z",
+  "purpose": "Freeze the complete 13-case Table-V-scope Jabr-MISOCP versus no-PST Method-M evidence selected after every preregistered execution finished; this registration performs normalization only and starts no new optimization.",
+  "runner_sha256": "a68f96d202a006ba0d822df0663127b75ed7154ae68ff95e70f1ea13706cff0e",
+  "paper_reference_path": "experiments/jabr_nesta_table_v_misocp_matrix_v1_preregistration.json",
+  "author_companion_validation": {
+    "path": "experiments/jabr_nesta_table_v_author_companion_validation_v1.json",
+    "status": "PASS_13_OF_13_TABLE_V_DATA_FILES_BYTE_IDENTICAL"
+  },
+  "case_order": [
+    "nesta_case3_lmbd",
+    "nesta_case4_gs",
+    "nesta_case5_pjm",
+    "nesta_case6_c",
+    "nesta_case6_ww",
+    "nesta_case9_wscc",
+    "nesta_case14_ieee",
+    "nesta_case24_ieee_rts",
+    "nesta_case29_edin",
+    "nesta_case30_as",
+    "nesta_case30_fsr",
+    "nesta_case30_ieee",
+    "nesta_case39_epri"
+  ],
+  "acceptance": {
+    "original_ac_tolerance": 0.0000001,
+    "method_m_global_relative_gap_tolerance": 0.00001,
+    "minimum_global_certificates": 10,
+    "partial_policy": "Every interval above 0.001 percent and every independent reproduction mismatch remains explicitly PARTIAL."
+  },
+  "cases": {
+    "nesta_case3_lmbd": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case3_lmbd_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case3_lmbd_method_m_cycle_sdp_v4.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case3_lmbd_method_m_cycle_sdp_v4.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case3_lmbd_method_m_cycle_sdp_v4.json",
+      "lineage_paths": ["results/experiments/jabr_nesta_table_v_case3_lmbd_method_m_cycle_sdp_v4.json"]
+    },
+    "nesta_case4_gs": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case4_gs_misocp_v1.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case4_gs_method_m_cycle_sdp_v4.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case4_gs_method_m_cycle_sdp_v4.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case4_gs_method_m_cycle_sdp_v4.json",
+      "lineage_paths": ["results/experiments/jabr_nesta_table_v_case4_gs_method_m_cycle_sdp_v4.json"]
+    },
+    "nesta_case5_pjm": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case5_pjm_misocp_v1.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_v5.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_v5.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_v5.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_v5.json"
+      ]
+    },
+    "nesta_case6_c": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case6_c_misocp_v1.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case6_c_method_m_cycle_sdp_v4.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case6_c_method_m_cycle_sdp_v4.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case6_c_method_m_cycle_sdp_v4.json",
+      "lineage_paths": ["results/experiments/jabr_nesta_table_v_case6_c_method_m_cycle_sdp_v4.json"]
+    },
+    "nesta_case6_ww": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case6_ww_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case6_ww_method_m_v5e_audit.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case6_ww_method_m_v5e_audit.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case6_ww_method_m_v5e_audit.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case6_ww_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case6_ww_method_m_v5e_audit.json"
+      ]
+    },
+    "nesta_case9_wscc": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case9_wscc_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_v5e_audit.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_v5e_audit.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_v5e_audit.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_v5e_audit.json"
+      ]
+    },
+    "nesta_case14_ieee": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case14_ieee_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case14_ieee_method_m_cycle_sdp_v4.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case14_ieee_method_m_cycle_sdp_v4.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case14_ieee_method_m_cycle_sdp_v4.json",
+      "lineage_paths": ["results/experiments/jabr_nesta_table_v_case14_ieee_method_m_cycle_sdp_v4.json"]
+    },
+    "nesta_case24_ieee_rts": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case24_ieee_rts_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_v5e_audit.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_v5e_audit.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_v5e_audit.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_v5e_audit.json"
+      ]
+    },
+    "nesta_case29_edin": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case29_edin_misocp_v3.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case29_edin_method_m_v5.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case29_edin_method_m_v5.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case29_edin_method_m_v5.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case29_edin_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case29_edin_method_m_v5.json"
+      ]
+    },
+    "nesta_case30_as": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case30_as_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case30_as_method_m_v5e_audit.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case30_as_method_m_v5e_audit.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case30_as_method_m_v5e_audit.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case30_as_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case30_as_method_m_v5e_audit.json"
+      ]
+    },
+    "nesta_case30_fsr": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case30_fsr_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5c_spatial.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5.json",
+        "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5b_spatial.json",
+        "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5c_spatial.json"
+      ]
+    },
+    "nesta_case30_ieee": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case30_ieee_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_v5e_audit.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_v5e_audit.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_v5e_audit.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_v5e_audit.json"
+      ]
+    },
+    "nesta_case39_epri": {
+      "jabr_path": "results/experiments/jabr_nesta_table_v_case39_epri_misocp_v2.json",
+      "certificate_path": "results/experiments/jabr_nesta_table_v_case39_epri_method_m_v5d.json",
+      "incumbent_path": "results/experiments/jabr_nesta_table_v_case39_epri_method_m_v5d.json",
+      "state_path": "results/experiments/jabr_nesta_table_v_case39_epri_method_m_v5d.json",
+      "lineage_paths": [
+        "results/experiments/jabr_nesta_table_v_case39_epri_method_m_cycle_sdp_v4.json",
+        "results/experiments/jabr_nesta_table_v_case39_epri_method_m_v5.json",
+        "results/experiments/jabr_nesta_table_v_case39_epri_method_m_v5d.json"
+      ]
+    }
+  },
+  "frozen_artifacts": {
+    "experiments/jabr_nesta_table_v_misocp_matrix_v1_preregistration.json": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14",
+    "experiments/jabr_nesta_table_v_author_companion_validation_v1.json": "441daf9622a3242fabb870692895232d0b01c4431fa1a858e99bb480de65c42d",
+    "results/experiments/jabr_nesta_table_v_case3_lmbd_misocp_v2.json": "4b45dcae09c675b5be72ef88a9a31e07d8969ebd66826b29c75a336ddfca6cb9",
+    "results/experiments/jabr_nesta_table_v_case4_gs_misocp_v1.json": "0e9096511bc15a4b222c8f18d3efa2ce7db16f1ba77f5ca9459806d2067979f4",
+    "results/experiments/jabr_nesta_table_v_case5_pjm_misocp_v1.json": "144768906acbdb75f7608a306d7a1bff6b452ac235ebfda2ae75ce08f889281e",
+    "results/experiments/jabr_nesta_table_v_case6_c_misocp_v1.json": "fb2413ab8b35fb922657205fd725976e5a14829b4223b99fde0c52afa0f0aa7c",
+    "results/experiments/jabr_nesta_table_v_case6_ww_misocp_v2.json": "6d9274c85f473b850e9d5ee1061ac0839add65f939060002d2e38939c7fc2bea",
+    "results/experiments/jabr_nesta_table_v_case9_wscc_misocp_v2.json": "a680a05e0894d233585eca675c28cec38e678dec1ac77fa766f78e60ad219433",
+    "results/experiments/jabr_nesta_table_v_case14_ieee_misocp_v2.json": "afc93ff6bb36b9df996ce1257bb1f032b44f596ec38b5dd6344aa295d7e56b02",
+    "results/experiments/jabr_nesta_table_v_case24_ieee_rts_misocp_v2.json": "7825353717c7dbf52c3d29cb2c5530fa158918d30db8461a838853d6cd6a0484",
+    "results/experiments/jabr_nesta_table_v_case29_edin_misocp_v3.json": "df3e270d583fadd0221167ea04cc5ad9ff577934b8ac28bd2932f402b6b61de0",
+    "results/experiments/jabr_nesta_table_v_case30_as_misocp_v2.json": "27152a6083b9e43c6263bc843055185f64f459febe493113ba1853db4570d789",
+    "results/experiments/jabr_nesta_table_v_case30_fsr_misocp_v2.json": "b9c9de1e3b4c8429ba1ee559595d0068e97e687ffed5e4d1338406deba4569c5",
+    "results/experiments/jabr_nesta_table_v_case30_ieee_misocp_v2.json": "64c9295e8814886323b7707fe391baaed29fc7121e34c883a7729f35386c6a2f",
+    "results/experiments/jabr_nesta_table_v_case39_epri_misocp_v2.json": "bb6e1e63af2a636aa9b06cde84896a4953d9703a407802f53e92788d8947dc8e",
+    "results/experiments/jabr_nesta_table_v_case3_lmbd_method_m_cycle_sdp_v4.json": "7d8583cd15d93f588912b685d751c1232d6c76118df8db7c10e9a191f5a9d107",
+    "results/experiments/jabr_nesta_table_v_case4_gs_method_m_cycle_sdp_v4.json": "b02b5fc019c51a3429efb79af641620834ae2e5fbbf72e6ab739be59a8e4d749",
+    "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_cycle_sdp_v4.json": "e50f2bd18983a8955a4653af5d99bcd6e0a23bbb110bd283e25033cd86110a2d",
+    "results/experiments/jabr_nesta_table_v_case6_c_method_m_cycle_sdp_v4.json": "fbc05a4ef229342d7c6f657e5851bab7b365e59057cdf3df3605f007a38bab66",
+    "results/experiments/jabr_nesta_table_v_case6_ww_method_m_cycle_sdp_v4.json": "ad704e1b1dd89de35d11cf119fb5df42263e50ff0dc247c25f829ad56ecbd49a",
+    "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_cycle_sdp_v4.json": "4c3ff977fcd346d43b31b4d1d57b6016aad9bf4b02329412627c362c5ae30e61",
+    "results/experiments/jabr_nesta_table_v_case14_ieee_method_m_cycle_sdp_v4.json": "c0c93efd4b382ebce401ab2295947e3165e316f49acf8c5e496d140768f30436",
+    "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_cycle_sdp_v4.json": "4f3770f6c1fc3bdd0e2bbc013ce9e083d9cbfeae6e0bf24a0b9994b54430aa0d",
+    "results/experiments/jabr_nesta_table_v_case29_edin_method_m_cycle_sdp_v4.json": "6a79088b90ab68c9f329e29f9ffff8c0a03d57a1d8f58099c84e1bad04367f47",
+    "results/experiments/jabr_nesta_table_v_case30_as_method_m_cycle_sdp_v4.json": "c5ddbd3b0ffe4087e5f0e4de1ba4c245ea10dc1a2a12e6dd441b1bac04710834",
+    "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_cycle_sdp_v4.json": "065d48649c52f660ddd40a25dddf2c936c746a6ab973dda45dbc462921c57992",
+    "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_cycle_sdp_v4.json": "f3640fd1ec6ced3bdbb9dbf10a28ce37e10ca7f300edce52d15ea6e596759d12",
+    "results/experiments/jabr_nesta_table_v_case39_epri_method_m_cycle_sdp_v4.json": "6f937dd796b2c706f00e41a0e9dcc9aa22153326c1d8a2274067b5fe3954d9bc",
+    "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_v5.json": "800bce43abd22f9026c2c14cad09ddcb70413d24236ce2190791c40b869931f2",
+    "results/experiments/jabr_nesta_table_v_case6_ww_method_m_v5e_audit.json": "4ad9f567a64b3ceaa4e04bf8545b5f564b864a65e57684c93bbe10894e2eb16b",
+    "results/experiments/jabr_nesta_table_v_case9_wscc_method_m_v5e_audit.json": "8ca535dd76e25be33f09e3b4cfa9d1b37b593abd60bcc62eb58dda1d6afffd04",
+    "results/experiments/jabr_nesta_table_v_case24_ieee_rts_method_m_v5e_audit.json": "7090965837905a3cc6efe9dff08323fffa9584fc8350a2253276f5821b6a58be",
+    "results/experiments/jabr_nesta_table_v_case29_edin_method_m_v5.json": "871b3063a6025c7c2cac5cccf65d22234cff8bf3037d536742b22ef7c90f9b13",
+    "results/experiments/jabr_nesta_table_v_case30_as_method_m_v5e_audit.json": "956866fe89c22ab5622cfef5622e57d218323f9c5143613acb750735cd86b785",
+    "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5.json": "685a2eeae5ed20096fdda974c27c16f41737ecb129c509e23e80a9bb47f519d9",
+    "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5b_spatial.json": "c405d2b407ed237df0acda6e1344c0b82a5ba88efa2ac7c2e57f08a5508136db",
+    "results/experiments/jabr_nesta_table_v_case30_fsr_method_m_v5c_spatial.json": "3a7dd727cd015047020fbcdde718bd6a9fbc8d29c6773bd84fc0ed94b3c5b2a7",
+    "results/experiments/jabr_nesta_table_v_case30_ieee_method_m_v5e_audit.json": "8e5d531d339fb5fc6f4160fe9f6e27297f3d9ec84f07fea7c41abb3247882c7f",
+    "results/experiments/jabr_nesta_table_v_case39_epri_method_m_v5.json": "c8e1eca257fdaf2369b2acfdf53741a69a1044e743deba54adf9abf7ed5f8ced",
+    "results/experiments/jabr_nesta_table_v_case39_epri_method_m_v5d.json": "0dd68e9c6f3b82b7f161efad39992f633be080b1cf752ce69d441dcfbc20de0f"
+  },
+  "analysis_boundary": "The finalizer may compute tables, hashes, counts, and comparisons only. It may not alter, rerun, screen, or replace any frozen solver result."
+}

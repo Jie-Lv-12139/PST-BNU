@@ -2,12 +2,16 @@ import unittest
 from pathlib import Path
 
 from pst_decomp.jabr_joint_root import (
+    rank_jabr_joint_selector_taps,
     solve_jabr_joint_misocp,
     solve_jabr_joint_root,
     solve_jabr_joint_root_cycle_sdp_loop,
     validate_joint_pure_point,
 )
-from pst_decomp.jabr_public_case import load_jabr_case14_inputs
+from pst_decomp.jabr_public_case import (
+    build_jabr_selector_study,
+    load_jabr_case14_inputs,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,6 +99,44 @@ class JabrJointRootTests(unittest.TestCase):
         # Independent original-AC objective from the frozen case14 baseline;
         # a valid lower relaxation cannot exceed this feasible point.
         self.assertLessEqual(integer.certified_best_bound, 243.99321659326046)
+
+    def test_best_first_selector_rounding_is_factorized_and_honors_exclusions(self):
+        study = build_jabr_selector_study(self.network, self.controls)
+        root = solve_jabr_joint_root(
+            self.network,
+            self.controls,
+            time_limit_seconds=10.0,
+        )
+        ranked = rank_jabr_joint_selector_taps(
+            study,
+            root.selector_values,
+            maximum_candidates=4,
+        )
+        reranked = rank_jabr_joint_selector_taps(
+            study,
+            root.selector_values,
+            excluded_selector_taps=(ranked[0],),
+            maximum_candidates=3,
+        )
+
+        self.assertEqual(len(ranked), 4)
+        self.assertEqual(len(set(ranked)), 4)
+        self.assertEqual(reranked, ranked[1:])
+        self.assertTrue(all(study.validate_tap_vector(tap) == tap for tap in ranked))
+
+    def test_bound_only_misocp_fields_are_backward_safe(self):
+        integer = solve_jabr_joint_misocp(
+            self.network,
+            self.controls,
+            time_limit_seconds=30.0,
+            threads=1,
+            mip_focus="feasibility",
+        )
+
+        self.assertTrue(integer.primal_numerically_valid)
+        self.assertFalse(integer.native_bound_only_certified)
+        self.assertEqual(integer.mip_focus, "feasibility")
+        self.assertLessEqual(integer.maximum_constraint_violation, 1e-5)
 
 
 if __name__ == "__main__":

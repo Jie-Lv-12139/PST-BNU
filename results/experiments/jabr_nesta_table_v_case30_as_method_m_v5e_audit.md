@@ -1,0 +1,9 @@
+# nesta_case30_as numerical certificate audit v5e
+
+Status: **PASS_NUMERICALLY_AUDITED_CERTIFICATE**
+Certificate: PASS_GLOBAL_GAP_TOLERANCE
+AC upper bound: 803.0543452858742
+Certified lower bound: 803.0537783833408
+Relative gap: 7.059329629338435e-05%
+MISOCP maximum violation: 2.388531915364922e-08
+JSON SHA-256: 956866fe89c22ab5622cfef5622e57d218323f9c5143613acb750735cd86b785

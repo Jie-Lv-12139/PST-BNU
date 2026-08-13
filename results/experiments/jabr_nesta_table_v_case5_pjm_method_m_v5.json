@@ -1,0 +1,1040 @@
+{
+  "case": "case5_pjm",
+  "case_key": "nesta_case5_pjm",
+  "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+  "finished_at_utc": "2026-08-12T21:47:59.471548+00:00",
+  "global_lower_bound": 17494.96872751163,
+  "incumbent": {
+    "configuration": {
+      "capacitor_mvar_at_1pu": [
+        164.0
+      ],
+      "generator_on": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "inductor_mvar_at_1pu": []
+    },
+    "counts": {
+      "capacitors_connected": 1,
+      "generators_off": 0,
+      "inductors_connected": 0
+    },
+    "fixed_kocuk_lower_bound": 16563.575760552507,
+    "misocp_relaxation_objective": 16509.69096085633,
+    "original_ac": {
+      "branch_from_mva": [
+        302.3015033054978,
+        198.3624056529964,
+        319.6434630213439,
+        39.32566244813994,
+        211.23102313170625,
+        239.61059692655417
+      ],
+      "branch_to_mva": [
+        308.7726648062154,
+        193.92019150645723,
+        318.8028215237539,
+        37.56736583811084,
+        201.78485894795568,
+        243.05329142647687
+      ],
+      "lower_bound": 17494.97047800868,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 5.116223484497958e-12,
+      "objective": 17494.970630662385,
+      "pg_mw": [
+        39.99999999966115,
+        169.99999999948747,
+        260.9926740864201,
+        40.00000000630204,
+        495.5190407830131
+      ],
+      "qg_mvar": [
+        29.999999997090498,
+        127.5,
+        332.4249774235463,
+        -149.9999999868892,
+        -152.23986637597633
+      ],
+      "relative_gap": 8.72557653981151e-09,
+      "runtime_seconds": 3.916229009628296,
+      "solver_status_code": 2,
+      "status": "OPTIMAL",
+      "tap_vector": [
+        0
+      ],
+      "va_deg": [
+        2.731107061723484,
+        -1.2748860455646276,
+        -1.1844906267139284,
+        0.0,
+        3.6141862542264884
+      ],
+      "vm": [
+        1.0724692893850911,
+        1.0966188901098628,
+        1.0999999999919734,
+        1.0470360723249088,
+        1.062503839422522
+      ]
+    },
+    "relaxation_vs_original_ac": {
+      "branch_active_flow_max_abs_error_mw": 104.48095919983191,
+      "branch_active_flow_rmse_mw": 55.59468083963629,
+      "branch_reactive_flow_max_abs_error_mvar": 288.3476888846033,
+      "branch_reactive_flow_rmse_mvar": 139.20344797919626,
+      "independent_ac_balance_residual_mva": 5.116223484497958e-12,
+      "independent_ac_lower_bound": 17494.97047800868,
+      "independent_ac_max_limit_violation": 0.0,
+      "independent_ac_objective": 17494.970630662385,
+      "independent_ac_relative_gap": 8.72557653981151e-09,
+      "independent_ac_runtime_seconds": 3.916229009628296,
+      "independent_ac_status": "OPTIMAL",
+      "predicted_flow_definition": "lifted MISOCP branch expressions (from-P, from-Q, to-P, to-Q)",
+      "voltage_magnitude_max_abs_error_pu": 0.03749615748613344,
+      "voltage_magnitude_rmse_pu": 0.026784140233204523
+    },
+    "selector_tap": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "information_firewall": {
+    "enumeration_result_read": false,
+    "jabr_result_read": false,
+    "only_parent_method_m_and_own_solver_states_used": true
+  },
+  "provenance": {
+    "parent": {
+      "path": "results/experiments/jabr_nesta_table_v_case5_pjm_method_m_cycle_sdp_v4.json",
+      "sha256": "e50f2bd18983a8955a4653af5d99bcd6e0a23bbb110bd283e25033cd86110a2d"
+    },
+    "preregistration": {
+      "path": "experiments/jabr_nesta_table_v_method_m_v5_certificate_continuation_preregistration.json",
+      "sha256": "d0a69c58e3ad1359fbe0e731326d2285993756b1de5941551555940aca3a8a6a"
+    },
+    "source_manifest": {
+      "path": "experiments/jabr_nesta_table_v_method_m_v5_source_manifest.json",
+      "sha256": "a7cc738e9badf39ab73b8ddeb621b80957acd25026b5301308bfbc9dcda36042"
+    }
+  },
+  "relative_gap": 1.087827350324066e-07,
+  "remaining_space_certified_lower_bound": 17640.191759973357,
+  "retained_partitions": [
+    {
+      "certified_lower_bound": 17504.24069377866,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          278.79573640253915,
+          190.0438251898931,
+          335.9795882197296,
+          56.65248095455813,
+          154.21248189890701,
+          240.98281180486194
+        ],
+        "branch_to_mva": [
+          284.90924597955967,
+          187.99682307835036,
+          334.41614119444233,
+          55.597687123964285,
+          149.2987526668899,
+          240.84385333977826
+        ],
+        "lower_bound": 17504.242445202908,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.0254023992456496e-12,
+        "objective": 17504.242602365288,
+        "pg_mw": [
+          39.999999999666976,
+          169.9999999995007,
+          321.89083513798,
+          0.0,
+          473.7517548238039
+        ],
+        "qg_mvar": [
+          29.999999996896975,
+          127.5,
+          280.83102874055027,
+          0.0,
+          -259.2967681350865
+        ],
+        "relative_gap": 8.978530710220463e-09,
+        "runtime_seconds": 1.8418850898742676,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.8415132095398223,
+          -0.8104049274039925,
+          -0.5863423544078022,
+          0.0,
+          3.6739412089626575
+        ],
+        "vm": [
+          1.071590354910868,
+          1.0964904226837404,
+          1.0999999999924588,
+          1.0595265219075924,
+          1.058537033269762
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16613.53851312161,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 8.347546099685133e-06,
+        "lower_bound_safety_margin": 0.000174492933059306,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 5.8222711096789226e-09,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.5596515420038486
+      },
+      "selector_tap": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    },
+    {
+      "certified_lower_bound": 17553.030713299755,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          256.1309555835716,
+          190.1414662674526,
+          287.62614481204497,
+          165.3266392154945,
+          135.63051456869914,
+          239.2198633526028
+        ],
+        "branch_to_mva": [
+          257.60377739426434,
+          188.05632727735377,
+          287.3946610696208,
+          165.66118436033912,
+          132.0310263659783,
+          240.03870714910641
+        ],
+        "lower_bound": 17553.032469603,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 4.746425474877469e-12,
+        "objective": 17553.032481500948,
+        "pg_mw": [
+          39.999999999659984,
+          169.99999999948483,
+          324.55224505808417,
+          0.0,
+          470.646512977091
+        ],
+        "qg_mvar": [
+          29.999999996977465,
+          127.5,
+          389.9999999686377,
+          0.0,
+          -175.76865212356765
+        ],
+        "relative_gap": 6.778286233727941e-10,
+        "runtime_seconds": 0.9626591205596924,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.810449420462461,
+          -0.7318632735200558,
+          -0.5573828053151699,
+          0.0,
+          3.599794647275677
+        ],
+        "vm": [
+          1.0769897033353666,
+          1.0838879709980596,
+          1.0999999999933663,
+          1.064621443881304,
+          1.0681027091289867
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16762.021391601567,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 6.5883541537914425e-06,
+        "lower_bound_safety_margin": 0.00017421856987787635,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 1.6457298522565278e-07,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.4563000409980305
+      },
+      "selector_tap": [
+        1,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    },
+    {
+      "certified_lower_bound": 17494.96872751163,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          302.3015033054978,
+          198.3624056529964,
+          319.6434630213439,
+          39.32566244813994,
+          211.23102313170625,
+          239.61059692655417
+        ],
+        "branch_to_mva": [
+          308.7726648062154,
+          193.92019150645723,
+          318.8028215237539,
+          37.56736583811084,
+          201.78485894795568,
+          243.05329142647687
+        ],
+        "lower_bound": 17494.97047800868,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 5.116223484497958e-12,
+        "objective": 17494.970630662385,
+        "pg_mw": [
+          39.99999999966115,
+          169.99999999948747,
+          260.9926740864201,
+          40.00000000630204,
+          495.5190407830131
+        ],
+        "qg_mvar": [
+          29.999999997090498,
+          127.5,
+          332.4249774235463,
+          -149.9999999868892,
+          -152.23986637597633
+        ],
+        "relative_gap": 8.72557653981151e-09,
+        "runtime_seconds": 3.916229009628296,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.731107061723484,
+          -1.2748860455646276,
+          -1.1844906267139284,
+          0.0,
+          3.6141862542264884
+        ],
+        "vm": [
+          1.0724692893850911,
+          1.0966188901098628,
+          1.0999999999919734,
+          1.0470360723249088,
+          1.062503839422522
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16548.6286548855,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 8.193455869331956e-07,
+        "lower_bound_safety_margin": 0.00016631563380713795,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 3.8282221836993813e-10,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.4267855420039268
+      },
+      "selector_tap": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    },
+    {
+      "certified_lower_bound": 17552.422570699797,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          278.2643046188773,
+          201.9975947045072,
+          266.94170098667144,
+          136.11188557646122,
+          169.0133362616126,
+          244.64245151961546
+        ],
+        "branch_to_mva": [
+          278.1097531575342,
+          197.13169241900525,
+          267.2390023397256,
+          135.60478327917804,
+          163.43997824915354,
+          249.97366464304753
+        ],
+        "lower_bound": 17552.42432694223,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.338041202980094e-12,
+        "objective": 17552.424376883246,
+        "pg_mw": [
+          39.99999999965122,
+          169.99999999946442,
+          264.25310964274126,
+          40.0000000050114,
+          491.48310874134654
+        ],
+        "qg_mvar": [
+          29.999999997173262,
+          127.5,
+          389.99999998833584,
+          -149.99999994914484,
+          -20.49837406101996
+        ],
+        "relative_gap": 2.8452489020415495e-09,
+        "runtime_seconds": 1.5529890060424805,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.6475181998610053,
+          -1.164948512371727,
+          -1.1087274627645385,
+          0.0,
+          3.458606308959664
+        ],
+        "vm": [
+          1.0868438139569558,
+          1.086553615067107,
+          1.0999999999933738,
+          1.059054521065524,
+          1.0829868951438562
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16611.02748804606,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 6.972397386562079e-06,
+        "lower_bound_safety_margin": 0.00017309267406767338,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 1.1320030607331333e-08,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.4036912079900503
+      },
+      "selector_tap": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    },
+    {
+      "certified_lower_bound": 17633.944555455182,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          268.0760739947406,
+          184.3746027771457,
+          330.6024552784567,
+          61.0289468784003,
+          144.58851664268244,
+          240.00302769204657
+        ],
+        "branch_to_mva": [
+          273.5712577596262,
+          182.42564945485844,
+          329.50039098804075,
+          60.31607419306312,
+          140.328661596843,
+          240.32833191731012
+        ],
+        "lower_bound": 17633.946319849812,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 7.56038840253074e-12,
+        "objective": 17633.946464925477,
+        "pg_mw": [
+          0.0,
+          169.99999999950003,
+          336.5350050209211,
+          0.0,
+          498.7896314305343
+        ],
+        "qg_mvar": [
+          0.0,
+          127.49999999688345,
+          264.60748329498335,
+          0.0,
+          -216.51509196314083
+        ],
+        "relative_gap": 8.227067308259694e-09,
+        "runtime_seconds": 1.694188117980957,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.743042543497846,
+          -0.7654897787811109,
+          -0.4911978319138469,
+          0.0,
+          3.6395699355141344
+        ],
+        "vm": [
+          1.0736725916083887,
+          1.0971243666387773,
+          1.0999999999932835,
+          1.0617631948996646,
+          1.0629251933932649
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16801.19388435421,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 9.020019206218421e-06,
+        "lower_bound_safety_margin": 0.00017704195991038028,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 6.628503523842255e-09,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.4140707080077846
+      },
+      "selector_tap": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    },
+    {
+      "certified_lower_bound": 17680.666354570705,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          247.67004485865297,
+          184.11914000961264,
+          294.8540340681573,
+          168.9569722098993,
+          133.7717567425286,
+          239.0101082392573
+        ],
+        "branch_to_mva": [
+          249.21395436693675,
+          182.24045415622703,
+          294.6591010090546,
+          169.40821465676896,
+          130.24850599772958,
+          240.00384332679556
+        ],
+        "lower_bound": 17680.66812363752,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.340334916949058e-12,
+        "objective": 17680.668283169165,
+        "pg_mw": [
+          0.0,
+          169.9999999994861,
+          339.00388711397636,
+          0.0,
+          496.05516697575837
+        ],
+        "qg_mvar": [
+          0.0,
+          127.49999999695866,
+          389.9999999326529,
+          0.0,
+          -147.16543054803586
+        ],
+        "relative_gap": 9.02294209977784e-09,
+        "runtime_seconds": 0.8313171863555908,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.7299359572672683,
+          -0.6944378912204506,
+          -0.47450343258472216,
+          0.0,
+          3.5919765734197315
+        ],
+        "vm": [
+          1.0762293123197109,
+          1.08371093322322,
+          1.0999999999939611,
+          1.0647123745684217,
+          1.0690182041205656
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16937.662965513777,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 3.1747331377118826e-06,
+        "lower_bound_safety_margin": 0.00017256136455021063,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 2.304383227291762e-08,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.4355392919969745
+      },
+      "selector_tap": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    },
+    {
+      "certified_lower_bound": 17623.260505583552,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          291.71910852596477,
+          193.05803308528635,
+          321.38774281222015,
+          39.72028415648021,
+          201.15032343460697,
+          240.46850394067877
+        ],
+        "branch_to_mva": [
+          297.5646160795185,
+          188.7947913010559,
+          320.8302741812828,
+          38.3840823075741,
+          192.60157633507183,
+          244.36890485680013
+        ],
+        "lower_bound": 17623.26226890978,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 3.6894893068017025e-12,
+        "objective": 17623.262435520566,
+        "pg_mw": [
+          0.0,
+          169.9999999994869,
+          275.56423844432385,
+          40.00000000756282,
+          520.6335281896036
+        ],
+        "qg_mvar": [
+          0.0,
+          127.49999999707813,
+          316.27519097765924,
+          -149.99999998730536,
+          -109.48743117824097
+        ],
+        "relative_gap": 9.454026241551191e-09,
+        "runtime_seconds": 3.6243221759796143,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.6334123487718175,
+          -1.228702391896982,
+          -1.0880340010064842,
+          0.0,
+          3.5803728393843453
+        ],
+        "vm": [
+          1.0744916483079383,
+          1.0972422209322379,
+          1.0999999999927264,
+          1.0492597101771484,
+          1.0668070680600434
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16890.223478063745,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 2.8362046577967703e-07,
+        "lower_bound_safety_margin": 0.0001691958569412119,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 3.8089274789765426e-10,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.4225194580067182
+      },
+      "selector_tap": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    },
+    {
+      "certified_lower_bound": 17677.796287226116,
+      "origin": "v4_revalidation",
+      "original_ac": {
+        "branch_from_mva": [
+          269.5039325572852,
+          195.7415796729478,
+          284.204012399228,
+          138.7932626618978,
+          166.2427308547403,
+          245.2971340873915
+        ],
+        "branch_to_mva": [
+          269.49334816369884,
+          191.18558452203914,
+          284.46816861951817,
+          138.37100596601897,
+          160.79213989458367,
+          250.81915446250727
+        ],
+        "lower_bound": 17677.798056005922,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 2.6722837116670062e-12,
+        "objective": 17677.798141539934,
+        "pg_mw": [
+          0.0,
+          169.9999999994659,
+          278.58707953562873,
+          40.00000000539401,
+          517.0185755263324
+        ],
+        "qg_mvar": [
+          0.0,
+          127.49999999715791,
+          389.9999999855866,
+          -149.9999999677315,
+          8.196510856817357
+        ],
+        "relative_gap": 4.838499151308512e-09,
+        "runtime_seconds": 4.272353887557983,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          2.5686018960233974,
+          -1.1279920737961087,
+          -1.026615249114671,
+          0.0,
+          3.4511511060845215
+        ],
+        "vm": [
+          1.086067025498422,
+          1.0863759707842424,
+          1.0999999999937626,
+          1.0591309949791976,
+          1.083863418895759
+        ]
+      },
+      "scaled_fixed_root": {
+        "certified_lower_bound": 16931.74520922335,
+        "cycle_sdp_cut_count": 16,
+        "dual_objective_gap": 8.137616532621905e-06,
+        "lower_bound_safety_margin": 0.00017746507048088228,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_constraint_violation": 4.15233980533003e-09,
+        "obbt_problem_count": 24,
+        "solver_status": "optimal",
+        "status": "RELAXATION_FEASIBLE",
+        "wall_seconds": 1.4335679580108263
+      },
+      "selector_tap": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "source": "independent_original_ac_global_bound",
+      "spatial": null
+    }
+  ],
+  "schema_version": "jabr_nesta_table_v_method_m_v5_certificate_continuation_v1",
+  "status": "PASS_METHOD_M_CERTIFICATE_CONTINUATION",
+  "termination_reason": "PASS_GLOBAL_GAP_TOLERANCE",
+  "upper_bound": 17494.970630662385,
+  "visited_configuration_count": 8,
+  "visits": [
+    {
+      "global_lower_bound_before_candidate": 17494.96872751163,
+      "iteration": 0,
+      "joint_root": {
+        "angle_envelope_count": 24,
+        "certified_lower_bound": 16410.36827368189,
+        "cycle_sdp_cut_count": 16,
+        "cycle_sdp_round_count": 8,
+        "cycle_sdp_skipped_cycle_count": 0,
+        "cycle_sdp_solver_error_count": 0,
+        "dual_constraint_count": 207,
+        "dual_objective": 16410.36843800077,
+        "dual_objective_gap": 2.0519655663520098e-07,
+        "dual_soc_constraint_count": 6,
+        "edge_minor_cut_count": 24,
+        "maximum_constraint_violation": 8.682381480440426e-10,
+        "maximum_selector_fractionality": 0.49999999821353747,
+        "missing_dual_constraint_count": 0,
+        "primal_objective": 16410.368437795572,
+        "safety_margin": 0.00016431888093664288,
+        "selector_values": [
+          4.301013269580049e-10,
+          0.9999999995570539,
+          -1.7390827149678047e-10,
+          1.0000000001707707,
+          0.49999999821353047,
+          0.5000000017864625,
+          0.9999999939494594,
+          6.089295736513061e-09,
+          -3.0089166887460374e-10,
+          1.0000000002987102,
+          0.49999999656051525,
+          0.5000000034396186
+        ],
+        "solver_status": "optimal",
+        "status": "PASS_CERTIFIED_JOINT_ROOT",
+        "suggested_selector_tap": [
+          1,
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "thermal_limit_model": "active_power",
+        "wall_seconds": 1.706476791005116
+      },
+      "misocp": {
+        "best_bound": 17640.193524992712,
+        "bound_safety_margin": 0.0017650193554128155,
+        "branch_flows_mw_mvar": [
+          [
+            230.71279227372918,
+            -166.48387556140875,
+            -228.6535110583025,
+            186.26082754448518
+          ],
+          [
+            167.1084335976056,
+            4.394353011689725,
+            -165.83930682263716,
+            7.5743108042311516
+          ],
+          [
+            -357.82122587654516,
+            192.08952241593994,
+            359.99999999999955,
+            -173.71959445362296
+          ],
+          [
+            -71.34648896307192,
+            -89.8778003709122,
+            71.62266474372012,
+            90.41810096224161
+          ],
+          [
+            -2.2828796061134584,
+            200.9718990376725,
+            3.312409420493151,
+            -191.4529155632713
+          ],
+          [
+            -237.47310259785556,
+            52.40860475904145,
+            239.99999999999972,
+            -27.873463379048392
+          ]
+        ],
+        "certified_best_bound": 17640.191759973357,
+        "cycle_sdp_cut_count": 16,
+        "generator_active_power_mw": [
+          39.999999999998785,
+          0.0,
+          369.33978513760616,
+          0.0,
+          599.9999999999989
+        ],
+        "generator_reactive_power_mvar": [
+          29.99999999994803,
+          0.0,
+          389.99999999991155,
+          0.0,
+          -201.59305783268115
+        ],
+        "inf_or_unbd_disambiguation_used": false,
+        "initial_selector_tap_used": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "maximum_angle_residual_rad": 0.009183688878092969,
+        "maximum_constraint_violation": 1.3372711293868633e-09,
+        "maximum_rank_residual": 0.0030171361421164463,
+        "maximum_selector_fractionality": 0.0,
+        "mip_focus": "bound",
+        "native_bound_only_certified": false,
+        "node_count": 1.0,
+        "objective": 17640.193554128156,
+        "primal_numerically_valid": true,
+        "relative_gap": 1.6516510662519946e-09,
+        "selected_selector_tap": [
+          1,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "selector_values": [
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        "solution_count": 1,
+        "solver_status": "optimal",
+        "solver_status_code": 2,
+        "status": "PASS_OPTIMAL_MISOCP",
+        "thermal_limit_model": "active_power",
+        "voltage_angle_deg": [
+          2.2948805038905324,
+          -0.7038230770511508,
+          -0.3690128882683377,
+          0.0,
+          3.2755239359964334
+        ],
+        "voltage_magnitude_pu": [
+          1.050123887973548,
+          1.0904044542348312,
+          1.0999999999999717,
+          1.0457554017189479,
+          1.0411246658759896
+        ],
+        "wall_seconds": 0.07412900000053924
+      },
+      "ranked_root_candidates": [
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          1,
+          1
+        ]
+      ],
+      "remaining_space_certified_lower_bound": 17640.191759973357,
+      "root_cycle_sdp_cut_count": 16
+    }
+  ],
+  "wall_seconds": 13.374425290996442
+}

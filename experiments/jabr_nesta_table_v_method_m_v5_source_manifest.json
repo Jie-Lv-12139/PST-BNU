@@ -1,0 +1,15 @@
+{
+  "schema_version": "jabr_nesta_table_v_method_m_v5_source_manifest_v1",
+  "purpose": "Freeze the Method-M implementation used by the v5 certificate continuation",
+  "files": [
+    {"path": "experiments/run_jabr_nesta_table_v_method_m_v5.py", "sha256": "af9aff583900e600a4311b5f012ac32f55e6d06478a609d94c7ff3b4a68c04c8"},
+    {"path": "src/pst_decomp/jabr_joint_root.py", "sha256": "02cda1a5935c72af69508d4153a24a18d39275cb782714f56682fda03853ff46"},
+    {"path": "src/pst_decomp/matpower_kocuk.py", "sha256": "4f1042b4f77200a135b1b867b972cda3b8a5efeb01fa7797db6bdd10a835b2db"},
+    {"path": "src/pst_decomp/matpower_kocuk_cost.py", "sha256": "0f17a8290150cf323f02951d3c689b0cc1e6092fbdb36b2849491b3102971f55"},
+    {"path": "src/pst_decomp/matpower_native_obbt.py", "sha256": "c2551ebd357c02e63519af4a63d628da1a3ff446e334131f56829f4794d9649c"},
+    {"path": "src/pst_decomp/matpower_obbt.py", "sha256": "501b6d07c96962910571804c58f5e1081c82551ec5b5547c971c225909affd26"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "ced6b56a038ce4ab4e8cc46f988e378f0b5947a27376aa12c7243cbd1abdba83"},
+    {"path": "src/pst_decomp/jabr_public_case.py", "sha256": "b143df7deee8f8dd381fcb4681a176bdc5dd477b9f63bd56d0b0274e48489adc"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "d3628556e678cd6dd3cdd94c30b4992deb3ab2e578e19202c2c4b828a4aa5433"}
+  ]
+}
