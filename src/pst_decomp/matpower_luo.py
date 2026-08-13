@@ -161,6 +161,9 @@ class MatpowerLuoOracle:
     root_cycle_sdp_solver_error_count: int = 0
     root_cycle_sdp_skipped_cycle_count: int = 0
     root_cycle_sdp_cuts: tuple[object, ...] = ()
+    kocuk_solver_attempt_count: int = 0
+    kocuk_solver_recovered_solve_count: int = 0
+    kocuk_solver_exhausted_recovery_count: int = 0
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -254,6 +257,9 @@ class MatpowerLuoResult:
     obbt_solver_threads: int = 1
     obbt_model_build_count: int = 0
     obbt_native_reoptimization_count: int = 0
+    kocuk_solver_attempt_count: int = 0
+    kocuk_solver_recovered_solve_count: int = 0
+    kocuk_solver_exhausted_recovery_count: int = 0
     main_oracle_relative_gap_tolerance: float = 1e-7
     perspective_obbt_solver_failure_count: int = 0
     perspective_obbt_time_limit_count: int = 0
@@ -2507,6 +2513,16 @@ def solve_matpower_luo_decomposition(
         ),
         obbt_native_reoptimization_count=sum(
             oracle.obbt_native_reoptimization_count for oracle in oracles
+        ),
+        kocuk_solver_attempt_count=sum(
+            oracle.kocuk_solver_attempt_count for oracle in oracles
+        ),
+        kocuk_solver_recovered_solve_count=sum(
+            oracle.kocuk_solver_recovered_solve_count for oracle in oracles
+        ),
+        kocuk_solver_exhausted_recovery_count=sum(
+            oracle.kocuk_solver_exhausted_recovery_count
+            for oracle in oracles
         ),
         main_oracle_relative_gap_tolerance=(
             getattr(
@@ -5762,6 +5778,15 @@ def _solve_oracle(
         root_obbt_native_reoptimization_count=getattr(
             spatial, "root_obbt_native_reoptimization_count", 0
         ),
+        kocuk_solver_attempt_count=getattr(
+            spatial, "kocuk_solver_attempt_count", 0
+        ),
+        kocuk_solver_recovered_solve_count=getattr(
+            spatial, "kocuk_solver_recovered_solve_count", 0
+        ),
+        kocuk_solver_exhausted_recovery_count=getattr(
+            spatial, "kocuk_solver_exhausted_recovery_count", 0
+        ),
         root_cycle_sdp_solver_error_count=getattr(
             spatial, "root_cycle_sdp_solver_error_count", 0
         ),
@@ -5930,6 +5955,15 @@ def _solve_branching_certificate_oracle(
         root_obbt_native_reoptimization_count=getattr(
             spatial, "root_obbt_native_reoptimization_count", 0
         ),
+        kocuk_solver_attempt_count=getattr(
+            spatial, "kocuk_solver_attempt_count", 0
+        ),
+        kocuk_solver_recovered_solve_count=getattr(
+            spatial, "kocuk_solver_recovered_solve_count", 0
+        ),
+        kocuk_solver_exhausted_recovery_count=getattr(
+            spatial, "kocuk_solver_exhausted_recovery_count", 0
+        ),
         root_cycle_sdp_solver_error_count=getattr(
             spatial, "root_cycle_sdp_solver_error_count", 0
         ),
@@ -5994,6 +6028,9 @@ def _oracle_record(
     leaf_parametric_bundle=None,
     leaf_parametric_status="NOT_ATTEMPTED",
     leaf_parametric_wall_seconds=0.0,
+    kocuk_solver_attempt_count=0,
+    kocuk_solver_recovered_solve_count=0,
+    kocuk_solver_exhausted_recovery_count=0,
 ):
     resolved_frontier_leaf_count = (
         len(leaf_nodes)
@@ -6074,6 +6111,13 @@ def _oracle_record(
         leaf_parametric_bundle=leaf_parametric_bundle,
         leaf_parametric_status=leaf_parametric_status,
         leaf_parametric_wall_seconds=leaf_parametric_wall_seconds,
+        kocuk_solver_attempt_count=kocuk_solver_attempt_count,
+        kocuk_solver_recovered_solve_count=(
+            kocuk_solver_recovered_solve_count
+        ),
+        kocuk_solver_exhausted_recovery_count=(
+            kocuk_solver_exhausted_recovery_count
+        ),
     )
 
 

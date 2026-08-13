@@ -97,6 +97,61 @@ class MatpowerKocukNodeTests(unittest.TestCase):
                         time_limit_seconds=invalid,
                     )
 
+    def test_kocuk_node_rebuilds_with_equilibration_after_solver_error(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        sentinel = object()
+        with (
+            patch.object(
+                matpower_kocuk_module.cp.Problem,
+                "solve",
+                side_effect=(SolverError("default failed"), None),
+            ) as solve,
+            patch.object(
+                matpower_kocuk_module,
+                "_build_result",
+                return_value=sentinel,
+            ) as build_result,
+        ):
+            result = solve_matpower_kocuk_node(study, (-2,), bounds)
+
+        self.assertIs(result, sentinel)
+        self.assertEqual(solve.call_count, 2)
+        self.assertNotIn(
+            "equilibrate_max_iter",
+            solve.call_args_list[0].kwargs,
+        )
+        self.assertEqual(
+            solve.call_args_list[1].kwargs["equilibrate_max_iter"],
+            20,
+        )
+        self.assertEqual(
+            build_result.call_args.kwargs["numerical_profile"],
+            "balanced_equilibration",
+        )
+        self.assertEqual(
+            build_result.call_args.kwargs["solver_attempt_count"],
+            2,
+        )
+
+    def test_kocuk_node_exhausted_recovery_returns_no_certificate(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        with patch.object(
+            matpower_kocuk_module.cp.Problem,
+            "solve",
+            side_effect=SolverError("all profiles failed"),
+        ) as solve:
+            result = solve_matpower_kocuk_node(study, (-2,), bounds)
+
+        self.assertEqual(solve.call_count, 3)
+        self.assertEqual(result.solver_status, "solver_error")
+        self.assertEqual(result.numerical_profile, "wide_equilibration")
+        self.assertEqual(result.solver_attempt_count, 3)
+        self.assertFalse(result.solver_recovered)
+        self.assertFalse(result.dual_available)
+        self.assertEqual(result.lower_bound, float("-inf"))
+
     def test_kocuk_node_exposes_active_flow_thermal_variant(self):
         study = build_case5_study()
         bounds = build_matpower_root_bounds(study)
@@ -353,6 +408,61 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertEqual(result.solve_count, 2)
         self.assertEqual(result.cycle_mccormick_cut_count, 0)
         self.assertTrue(result.time_limit_reached)
+
+    def test_kocuk_cut_loop_records_recovered_and_exhausted_solves(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        recovered = SimpleNamespace(
+            solver_status="optimal",
+            c_values=tuple(1.0 for _ in study.network.branches),
+            s_values=tuple(0.0 for _ in study.network.branches),
+            v_sq=tuple(1.0 for _ in study.network.buses),
+            solver_attempt_count=2,
+            solver_recovered=True,
+        )
+        exhausted = SimpleNamespace(
+            solver_status="solver_error",
+            c_values=(),
+            s_values=(),
+            v_sq=(),
+            solver_attempt_count=3,
+            solver_recovered=False,
+        )
+        separated = SimpleNamespace(violation=1.0)
+        with (
+            patch.object(
+                matpower_kocuk_module,
+                "solve_matpower_kocuk_node",
+                side_effect=(recovered, exhausted),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_mccormick_cuts",
+                return_value=(separated,),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_discretized_mccormick_cuts",
+                return_value=(),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_sdp_cuts",
+                return_value=(),
+            ),
+        ):
+            result = solve_matpower_kocuk_root_cut_loop(
+                study,
+                (-2,),
+                bounds,
+                max_cut_rounds=1,
+            )
+
+        self.assertIs(result.node, recovered)
+        self.assertEqual(result.solve_count, 2)
+        self.assertEqual(result.solver_attempt_count, 5)
+        self.assertEqual(result.solver_recovered_solve_count, 1)
+        self.assertEqual(result.solver_exhausted_recovery_count, 1)
 
     def test_kocuk_child_cut_loop_starts_from_inherited_parent_cuts(self):
         study = build_case5_study()

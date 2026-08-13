@@ -1,0 +1,121 @@
+{
+  "schema_version": "case14_method_m_core_scaling_short_v1_preregistration",
+  "status": "FROZEN_BEFORE_CORE_SCALING_EXECUTION",
+  "registered_at": "2026-08-13T17:05:00+08:00",
+  "research_question": "On the frozen single-scenario IEEE-14 4-PST x 13-tap instance, does increasing the declared Method-M core budget improve solver-backed throughput when every algorithmic control is held fixed?",
+  "scope": "SHORT_EXPLORATORY_SYSTEMS_BENCHMARK_NOT_A_PUBLISHABLE_SPEEDUP_CLAIM",
+  "hardware": {
+    "machine": "Apple MacBook Air M4",
+    "logical_core_count": 10,
+    "performance_core_count": 4,
+    "efficiency_core_count": 6,
+    "memory_gb": 24,
+    "maximum_tested_core_budget": 8,
+    "headroom_reason": "leave two logical cores for the operating system and monitoring"
+  },
+  "frozen_case": {
+    "network_path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "network_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "scenario_path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "scenario_sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "extended_comparison_preregistration_path": "experiments/case14_jabr_extended_comparison_preregistration_v1.json",
+    "extended_comparison_preregistration_sha256": "39bc3cf15cc17bdcf0e5096ba0f7b0b44ac37775b3a292c6c1181cb742065ae5",
+    "pst_branch_indices": [0, 2, 5, 9],
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561
+  },
+  "audit_context": {
+    "jabr_table_v_method_m_threads": 1,
+    "prior_pst_extended_method_m_declared_core_budget": 4,
+    "prior_pst_extended_method_m_scenario_workers_effective": 1,
+    "prior_pst_extended_method_m_perspective_obbt_workers_effective": 4,
+    "interpretation": "The frozen PST case has one active scenario. More cores therefore increase intra-solver threads and perspective-OBBT process workers, but do not parallelize the sequential master-oracle dependency chain or create more than one scenario worker."
+  },
+  "treatments": {
+    "core_budgets": [1, 4, 8],
+    "execution_order": [8, 4, 1],
+    "execution_order_seed": 20260813,
+    "replicates": 1,
+    "resource_mapping": "comparison_core_budget maps the single active scenario to one oracle worker with core_budget AC threads and maps perspective OBBT to core_budget process workers",
+    "obbt_solver_threads": "equal_to_core_budget",
+    "all_other_algorithmic_controls": "identical"
+  },
+  "fixed_algorithm": {
+    "method": "M",
+    "max_iterations": 12,
+    "max_wall_seconds": 900.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": false,
+    "perspective_obbt_wall_fraction": 0.25,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "leaf_artificial_penalty": 1000000.0,
+    "initial_tap_policy": "zero_tap_then_master",
+    "ordinary_obbt_solver": "GUROBI_NATIVE"
+  },
+  "primary_metrics": [
+    "wall_seconds",
+    "master_iterations",
+    "unique_tap_vectors_evaluated",
+    "scenario_oracle_calls",
+    "scenario_oracle_batch_wall_seconds",
+    "iterations_per_wall_second",
+    "oracles_per_wall_second",
+    "wall_seconds_per_completed_iteration",
+    "lower_bound",
+    "upper_bound",
+    "gap_percent"
+  ],
+  "validity_gates": {
+    "same_case_and_scenario_hash": true,
+    "same_algorithm_controls_except_core_budget_and_derived_threads_workers": true,
+    "strict_luo_status_must_pass": true,
+    "integrated_kocuk_luo_status_must_pass": true,
+    "factorized_nonenumeration_must_hold": true,
+    "no_worker_failure": true,
+    "finite_ordered_bound_interval": true,
+    "independent_original_ac_check_of_each_selected_tap": true,
+    "ac_balance_and_limit_tolerance": 0.000001
+  },
+  "independent_original_ac_audit": {
+    "timing_included_in_method_m_wall_seconds": false,
+    "time_limit_seconds_per_selected_tap": 120.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 1,
+    "feasibility_focus": true
+  },
+  "analysis_rules": {
+    "reference_core_budget": 1,
+    "speedup": "one_core_wall_seconds_per_completed_iteration divided by treatment_wall_seconds_per_completed_iteration, only if every treatment completes the same 12 iterations",
+    "fallback_throughput_ratio": "treatment_iterations_per_wall_second divided by one_core_iterations_per_wall_second",
+    "equal_work_speedup_status": "PARTIAL if any treatment stops before 12 iterations",
+    "positive_scaling_gate": "eight-core throughput ratio versus one core must exceed 1.10 without violating any validity gate",
+    "strong_scaling_efficiency": "speedup divided by core_budget",
+    "replication_boundary": "one replicate on a heterogeneous laptop is descriptive and exploratory; no formal variance, confidence interval, or publishable timing claim"
+  },
+  "information_firewall": {
+    "forbidden_inputs": [
+      "OA or MIQCP tap, objective, bound, state, cuts, or dual rows",
+      "prior Method-M incumbent, master state, cuts, or solver state",
+      "complete Cartesian tap enumeration"
+    ],
+    "post_run_independent_ac_enters_master": false
+  },
+  "expected_outputs": [
+    "experiments/case14_method_m_core_scaling_short_v1_source_manifest.json",
+    "results/experiments/case14_method_m_core_scaling_short_v1_core8.json",
+    "results/experiments/case14_method_m_core_scaling_short_v1_core4.json",
+    "results/experiments/case14_method_m_core_scaling_short_v1_core1.json",
+    "results/experiments/case14_method_m_core_scaling_short_v1.json",
+    "results/experiments/case14_method_m_core_scaling_short_v1.md"
+  ]
+}

@@ -49,6 +49,11 @@ KOCUK_DUAL_RELATIVE_GAP_TOLERANCE = 1e-6
 KOCUK_DUAL_RELATIVE_SAFETY = 1e-8
 KOCUK_DUAL_ABSOLUTE_SAFETY = 1e-8
 KOCUK_MAXIMUM_CONSTRAINT_VIOLATION = 1e-5
+KOCUK_CLARABEL_NUMERICAL_PROFILES = (
+    "default",
+    "balanced_equilibration",
+    "wide_equilibration",
+)
 
 
 @dataclass(frozen=True)
@@ -97,6 +102,9 @@ class MatpowerKocukNodeResult:
     lower_bound_source: str = "unavailable"
     lower_bound_safety_margin: float = float("inf")
     thermal_limit_model: str = "apparent_power"
+    numerical_profile: str = "default"
+    solver_attempt_count: int = 1
+    solver_recovered: bool = False
 
 
 @dataclass(frozen=True)
@@ -116,6 +124,9 @@ class MatpowerKocukCutLoopResult:
     active_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
     cycle_sdp_solver_error_count: int = 0
     cycle_sdp_skipped_cycle_count: int = 0
+    solver_attempt_count: int = 0
+    solver_recovered_solve_count: int = 0
+    solver_exhausted_recovery_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -153,6 +164,8 @@ def build_matpower_kocuk_unsolved_result(
     thermal_limit_model: Literal[
         "apparent_power", "active_power"
     ] = "apparent_power",
+    numerical_profile: str = "unavailable",
+    solver_attempt_count: int = 0,
 ) -> MatpowerKocukNodeResult:
     taps = study.validate_tap_vector(tap_vector)
     return MatpowerKocukNodeResult(
@@ -184,6 +197,9 @@ def build_matpower_kocuk_unsolved_result(
         constraint_inventory_count=0,
         missing_dual_constraint_count=0,
         thermal_limit_model=thermal_limit_model,
+        numerical_profile=numerical_profile,
+        solver_attempt_count=solver_attempt_count,
+        solver_recovered=False,
     )
 
 
@@ -212,45 +228,115 @@ def solve_matpower_kocuk_node(
         raise ValueError(
             "Kocuk thermal limit model must be apparent_power or active_power"
         )
-    model = _build_node_model(
+    start = time.perf_counter()
+    deadline = start + time_limit if time_limit is not None else None
+    profiles = (
+        KOCUK_CLARABEL_NUMERICAL_PROFILES
+        if solver_name == "CLARABEL"
+        else ("default",)
+    )
+    for attempt_index, numerical_profile in enumerate(profiles):
+        model = _build_node_model(
+            study,
+            taps,
+            bounds,
+            use_edge_minor_cuts=use_edge_minor_cuts,
+            use_angle_envelopes=use_angle_envelopes,
+            objective_variable=objective_variable,
+            objective_sense=objective_sense,
+            cycle_mccormick_cuts=cycle_mccormick_cuts,
+            cycle_sdp_cuts=cycle_sdp_cuts,
+            parametric_obbt_cuts=parametric_obbt_cuts,
+            thermal_limit_model=thermal_limit_model,
+        )
+        remaining = (
+            time_limit
+            if attempt_index == 0
+            else _remaining_seconds(deadline)
+        )
+        if remaining is not None and remaining <= 0.0:
+            return build_matpower_kocuk_unsolved_result(
+                study,
+                taps,
+                solver_name=solver_name,
+                status="time_limit",
+                thermal_limit_model=thermal_limit_model,
+                numerical_profile=numerical_profile,
+                solver_attempt_count=attempt_index,
+            )
+        solve_options = _kocuk_solve_options(
+            solver_name,
+            time_limit_seconds=remaining,
+            numerical_profile=numerical_profile,
+        )
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                model.problem.solve(**solve_options)
+        except cp.error.SolverError:
+            continue
+        return _build_result(
+            study,
+            taps,
+            model,
+            solver_name,
+            numerical_profile=numerical_profile,
+            solver_attempt_count=attempt_index + 1,
+        )
+    return build_matpower_kocuk_unsolved_result(
         study,
         taps,
-        bounds,
-        use_edge_minor_cuts=use_edge_minor_cuts,
-        use_angle_envelopes=use_angle_envelopes,
-        objective_variable=objective_variable,
-        objective_sense=objective_sense,
-        cycle_mccormick_cuts=cycle_mccormick_cuts,
-        cycle_sdp_cuts=cycle_sdp_cuts,
-        parametric_obbt_cuts=parametric_obbt_cuts,
+        solver_name=solver_name,
+        status="solver_error",
         thermal_limit_model=thermal_limit_model,
+        numerical_profile=profiles[-1],
+        solver_attempt_count=len(profiles),
     )
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UserWarning)
-        solve_options = {"solver": solver_name}
-        if solver_name == "CLARABEL":
+
+
+def _kocuk_solve_options(
+    solver_name: str,
+    *,
+    time_limit_seconds: float | None,
+    numerical_profile: str,
+) -> dict[str, Any]:
+    solve_options: dict[str, Any] = {"solver": solver_name}
+    if solver_name == "CLARABEL":
+        if numerical_profile not in KOCUK_CLARABEL_NUMERICAL_PROFILES:
+            raise ValueError("unknown Kocuk Clarabel numerical profile")
+        solve_options.update({
+            "tol_gap_abs": 1e-9,
+            "tol_gap_rel": 1e-9,
+            "tol_feas": 1e-9,
+            "max_iter": 500,
+        })
+        if numerical_profile == "balanced_equilibration":
             solve_options.update({
-                "tol_gap_abs": 1e-9,
-                "tol_gap_rel": 1e-9,
-                "tol_feas": 1e-9,
-                "max_iter": 500,
+                "equilibrate_max_iter": 20,
+                "equilibrate_min_scaling": 1e-6,
+                "equilibrate_max_scaling": 1e6,
             })
-            if time_limit is not None:
-                solve_options["time_limit"] = time_limit
-        elif solver_name == "GUROBI":
+        elif numerical_profile == "wide_equilibration":
             solve_options.update({
-                "BarConvTol": 1e-9,
-                "BarIterLimit": 5000,
-                "NumericFocus": 3,
-                "Presolve": 0,
-                "Aggregate": 0,
-                "QCPDual": 1,
-                "ScaleFlag": 2,
+                "equilibrate_max_iter": 50,
+                "equilibrate_min_scaling": 1e-8,
+                "equilibrate_max_scaling": 1e8,
             })
-            if time_limit is not None:
-                solve_options["TimeLimit"] = time_limit
-        model.problem.solve(**solve_options)
-    return _build_result(study, taps, model, solver_name)
+        if time_limit_seconds is not None:
+            solve_options["time_limit"] = time_limit_seconds
+    elif solver_name == "GUROBI":
+        solve_options.update({
+            "BarConvTol": 1e-9,
+            "BarIterLimit": 5000,
+            "NumericFocus": 3,
+            "Presolve": 0,
+            "Aggregate": 0,
+            "QCPDual": 1,
+            "ScaleFlag": 2,
+        })
+        if time_limit_seconds is not None:
+            solve_options["TimeLimit"] = time_limit_seconds
+    return solve_options
 
 
 def _normalise_time_limit(value: float | None) -> float | None:
@@ -337,6 +423,13 @@ def solve_matpower_kocuk_root_cut_loop(
         thermal_limit_model=thermal_limit_model,
     )
     solve_count = 1
+    solver_attempt_count = getattr(node, "solver_attempt_count", 1)
+    solver_recovered_solve_count = int(
+        getattr(node, "solver_recovered", False)
+    )
+    solver_exhausted_recovery_count = int(
+        node.solver_status == "solver_error"
+    )
     max_violation = 0.0
     final_violation = 0.0
     if node.solver_status not in SOLVED_STATUSES or not node.c_values:
@@ -357,6 +450,11 @@ def solve_matpower_kocuk_root_cut_loop(
                     _is_time_limit_status(node.solver_status)
                     or (remaining is not None and remaining <= 0.0)
                 )
+            ),
+            solver_attempt_count=solver_attempt_count,
+            solver_recovered_solve_count=solver_recovered_solve_count,
+            solver_exhausted_recovery_count=(
+                solver_exhausted_recovery_count
             ),
         )
     time_limit_reached = False
@@ -433,6 +531,15 @@ def solve_matpower_kocuk_root_cut_loop(
             thermal_limit_model=thermal_limit_model,
         )
         solve_count += 1
+        solver_attempt_count += getattr(
+            candidate_node, "solver_attempt_count", 1
+        )
+        solver_recovered_solve_count += int(
+            getattr(candidate_node, "solver_recovered", False)
+        )
+        solver_exhausted_recovery_count += int(
+            candidate_node.solver_status == "solver_error"
+        )
         if candidate_node.solver_status in CERTIFIED_INFEASIBLE_STATUSES:
             active_m = candidate_m
             active_md = candidate_md
@@ -469,6 +576,9 @@ def solve_matpower_kocuk_root_cut_loop(
         active_cycle_sdp_cuts=active_s,
         cycle_sdp_solver_error_count=cycle_sdp_diagnostics.solver_error_count,
         cycle_sdp_skipped_cycle_count=cycle_sdp_diagnostics.skipped_cycle_count,
+        solver_attempt_count=solver_attempt_count,
+        solver_recovered_solve_count=solver_recovered_solve_count,
+        solver_exhausted_recovery_count=solver_exhausted_recovery_count,
     )
 
 
@@ -898,7 +1008,15 @@ def _add_balance_constraints(study, taps, variables, add) -> None:
         )
 
 
-def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerKocukNodeResult:
+def _build_result(
+    study,
+    taps,
+    model: _NodeModel,
+    solver_name: str,
+    *,
+    numerical_profile: str = "default",
+    solver_attempt_count: int = 1,
+) -> MatpowerKocukNodeResult:
     variables = model.variables
     values_available = all(
         variable.value is not None
@@ -958,7 +1076,8 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
             dual_objective, dual_gap, missing_duals, primal_objective,
             native_lower_bound, native_bound_available,
             native_solver_status_code, lower_bound_source,
-            lower_bound_safety_margin,
+            lower_bound_safety_margin, numerical_profile,
+            solver_attempt_count,
         )
     pg = _values(variables.pg)
     qg = _values(variables.qg)
@@ -1002,6 +1121,9 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         lower_bound_source=lower_bound_source,
         lower_bound_safety_margin=lower_bound_safety_margin,
         thermal_limit_model=model.thermal_limit_model,
+        numerical_profile=numerical_profile,
+        solver_attempt_count=solver_attempt_count,
+        solver_recovered=solver_attempt_count > 1,
     )
 
 
@@ -1116,7 +1238,8 @@ def _empty_result(
     taps, solver_name, status, lower_bound, model, inventory,
     dual_objective, dual_gap, missing_duals, primal_objective,
     native_lower_bound, native_bound_available, native_solver_status_code,
-    lower_bound_source, lower_bound_safety_margin,
+    lower_bound_source, lower_bound_safety_margin, numerical_profile,
+    solver_attempt_count,
 ) -> MatpowerKocukNodeResult:
     return MatpowerKocukNodeResult(
         tap_vector=taps,
@@ -1153,4 +1276,7 @@ def _empty_result(
         lower_bound_source=lower_bound_source,
         lower_bound_safety_margin=lower_bound_safety_margin,
         thermal_limit_model=model.thermal_limit_model,
+        numerical_profile=numerical_profile,
+        solver_attempt_count=solver_attempt_count,
+        solver_recovered=solver_attempt_count > 1,
     )

@@ -1,0 +1,41 @@
+{
+  "schema_version": "case14_method_m_core_scaling_short_v1_summary",
+  "status": "PARTIAL",
+  "preregistration_path": "experiments/case14_method_m_core_scaling_short_v1_preregistration.json",
+  "source_manifest_path": "experiments/case14_method_m_core_scaling_short_v1_source_manifest.json",
+  "treatments": [
+    {
+      "core_budget": 8,
+      "status": "PASS_VALID_TREATMENT",
+      "result_path": "results/experiments/case14_method_m_core_scaling_short_v1_core8.json",
+      "result_sha256": "a29112a5af5ae92ba022130258b64c828b0207298b45ab51e5b3a6599946ae7e",
+      "wall_seconds": 409.7185282499995,
+      "master_iterations": 12,
+      "tap_vector": [2, -6, 5, 2],
+      "objective": 3329.35323592767,
+      "lower_bound": 2373.560554888297,
+      "gap_percent": 28.708058692157884,
+      "independent_original_ac_status": "OPTIMAL"
+    },
+    {
+      "core_budget": 4,
+      "status": "PARTIAL_CRASHED_SOLVER_ERROR",
+      "result_path": "results/experiments/case14_method_m_core_scaling_short_v1_core4.json",
+      "wall_seconds": null,
+      "master_iterations": null,
+      "gap_percent": null,
+      "independent_original_ac_status": null
+    },
+    {
+      "core_budget": 1,
+      "status": "PARTIAL_CRASHED_SOLVER_ERROR",
+      "result_path": "results/experiments/case14_method_m_core_scaling_short_v1_core1.json",
+      "wall_seconds": null,
+      "master_iterations": null,
+      "gap_percent": null,
+      "independent_original_ac_status": null
+    }
+  ],
+  "equal_work_speedup": null,
+  "conclusion": "PARTIAL. Only the 8-core treatment completed; v1 supports no core-scaling comparison."
+}

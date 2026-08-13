@@ -1,0 +1,28 @@
+{
+  "schema_version": "case14_method_m_core_scaling_short_v1_incident",
+  "status": "PARTIAL_CRASHED_SOLVER_ERROR",
+  "core_budget": 1,
+  "result_kind": "post_run_incident_record_not_a_valid_treatment",
+  "preregistration_path": "experiments/case14_method_m_core_scaling_short_v1_preregistration.json",
+  "source_manifest_path": "experiments/case14_method_m_core_scaling_short_v1_source_manifest.json",
+  "execution_order_index": 2,
+  "real_solver_run_launched": true,
+  "failure": {
+    "exception_type": "cvxpy.error.SolverError",
+    "message": "Solver 'CLARABEL' failed",
+    "stage": "Kocuk cycle-cut SOCP resolve inside the Method-M fixed-tap oracle",
+    "propagation_boundary": "solve_matpower_kocuk_root_cut_loop",
+    "output_written_by_frozen_runner": false
+  },
+  "metrics": {
+    "wall_seconds": null,
+    "master_iterations": null,
+    "tap_vector": null,
+    "objective": null,
+    "lower_bound": null,
+    "gap_percent": null,
+    "independent_original_ac": null
+  },
+  "claim_boundary": "PARTIAL. The process failed before the frozen runner emitted a treatment artifact; no speed, gap, tap, or AC claim is made.",
+  "recovery_policy": "This v1 treatment was not restarted or overwritten. The fail-closed numerical recovery was implemented and evaluated only in separately preregistered v2."
+}

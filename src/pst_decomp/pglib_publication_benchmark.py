@@ -325,6 +325,9 @@ class PGLibPublicationComparatorRow:
     full_oracle_and_reference_tap_fraction: float = 0.0
     branching_certificate_status: str = "NOT_APPLICABLE"
     branching_certificate_solved_nodes: int = 0
+    kocuk_solver_attempt_count: int = 0
+    kocuk_solver_recovered_solve_count: int = 0
+    kocuk_solver_exhausted_recovery_count: int = 0
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -2024,6 +2027,11 @@ def _luo_row(result: MatpowerLuoResult):
             )
             or getattr(result, "partition_reference_failure_count", 0)
             or getattr(result, "scenario_parallel_worker_failure_count", 0)
+            or getattr(
+                result,
+                "kocuk_solver_exhausted_recovery_count",
+                0,
+            )
             else result.status
         ),
         tap_vector=result.best_tap_vector or (),
@@ -2086,6 +2094,15 @@ def _luo_row(result: MatpowerLuoResult):
             sum(oracle.leaf_count for oracle in result.oracles),
         ),
         obbt_problems=result.obbt_problem_count,
+        kocuk_solver_attempt_count=getattr(
+            result, "kocuk_solver_attempt_count", 0
+        ),
+        kocuk_solver_recovered_solve_count=getattr(
+            result, "kocuk_solver_recovered_solve_count", 0
+        ),
+        kocuk_solver_exhausted_recovery_count=getattr(
+            result, "kocuk_solver_exhausted_recovery_count", 0
+        ),
         cuts_by_family=(
             ("cglp", result.cglp_cut_count),
             ("main_loop_cglp", result.main_loop_cglp_cut_count),

@@ -1,0 +1,24 @@
+{
+  "schema_version": "case14_method_m_core_scaling_short_v2_source_manifest",
+  "status": "FROZEN_BEFORE_V2_CORE_SCALING_EXECUTION",
+  "frozen_at": "2026-08-13T17:58:00+08:00",
+  "files": [
+    {"path": "experiments/run_case14_method_m_core_scaling_short_v2.py", "sha256": "2bd89fc32689b7616d172af5fe00f382d6b82d3616c5fb788947975a21861d3d"},
+    {"path": "experiments/case14_method_m_core_scaling_short_v2_preregistration.json", "sha256": "988f26834914505f6c2c93889bcc9aab60342368f56c83256b4ded7878b00013"},
+    {"path": "data/pglib/v23.07/pglib_opf_case14_ieee.m", "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"},
+    {"path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json", "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"},
+    {"path": "experiments/case14_jabr_extended_comparison_preregistration_v1.json", "sha256": "39bc3cf15cc17bdcf0e5096ba0f7b0b44ac37775b3a292c6c1181cb742065ae5"},
+    {"path": "src/pst_decomp/case14_extended_comparison.py", "sha256": "dd3f059ce1b69ff69778f751a4a80e7b47ccc6efce2ae402822134cb6532e172"},
+    {"path": "src/pst_decomp/case14_congestion_protocol.py", "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "c646fea227ed0928b1eb74c4c71628cfc0e8e5801463e665b429bc60fc97dc6c"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "f9b5e9d7c937c6f4c8ed0b9c4c3186785f3f1ceca8e44223d315b445c332e39e"},
+    {"path": "src/pst_decomp/matpower_luo_master.py", "sha256": "6f358bd2856b7ea371e13106a47a17d6f8649cf2122cbf2e665fb2e1bc4a122c"},
+    {"path": "src/pst_decomp/matpower_kocuk.py", "sha256": "3e8b647fe504d44080c54a10c0dc82a1cd4a6d1d3fdcbd1e0fd5d1142165c215"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "d9d03994d8878db0588a4be13cfa042f55a293c7065360f154c8cbc3ecc8b424"},
+    {"path": "src/pst_decomp/matpower_perspective_solver.py", "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "939c41d8a9869599dc62d0eedb854846fb2dbf54569844ed1811af9bc6f2ac8d"},
+    {"path": "src/pst_decomp/matpower_obbt.py", "sha256": "501b6d07c96962910571804c58f5e1081c82551ec5b5547c971c225909affd26"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "d3628556e678cd6dd3cdd94c30b4992deb3ab2e578e19202c2c4b828a4aa5433"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "760a3a895071f0cc9563310c69248ab001d441afeb6ea30f714c5408d0aca480"}
+  ]
+}

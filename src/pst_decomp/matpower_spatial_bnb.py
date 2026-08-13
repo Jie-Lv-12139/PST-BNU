@@ -108,6 +108,9 @@ class MatpowerFixedTapSpatialBNBResult:
     cycle_sdp_skipped_cycle_count: int = 0
     root_cycle_sdp_solver_error_count: int = 0
     root_cycle_sdp_skipped_cycle_count: int = 0
+    kocuk_solver_attempt_count: int = 0
+    kocuk_solver_recovered_solve_count: int = 0
+    kocuk_solver_exhausted_recovery_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -143,6 +146,9 @@ class MatpowerFixedTapRootCertificate:
     angle_envelope_count: int
     min_cycle_sdp_eigenvalue: float
     root_node: MatpowerKocukNodeResult
+    kocuk_solver_attempt_count: int = 0
+    kocuk_solver_recovered_solve_count: int = 0
+    kocuk_solver_exhausted_recovery_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -256,8 +262,11 @@ def solve_matpower_fixed_tap_root_certificate(
         cycle_sdp_skipped_cycle_count=metrics[10],
         edge_minor_cut_count=metrics[6],
         angle_envelope_count=metrics[7],
-        min_cycle_sdp_eigenvalue=metrics[13],
+        min_cycle_sdp_eigenvalue=metrics[16],
         root_node=solve.node,
+        kocuk_solver_attempt_count=metrics[13],
+        kocuk_solver_recovered_solve_count=metrics[14],
+        kocuk_solver_exhausted_recovery_count=metrics[15],
     )
 
 
@@ -900,7 +909,8 @@ def _coverage(root, leaves) -> SpatialTreeCertificate:
 def _metrics_from_solve(
     solve: _NodeSolve,
 ) -> tuple[
-    int, int, int, int, int, int, int, int, int, int, int, int, int, float
+    int, int, int, int, int, int, int, int, int, int, int, int, int,
+    int, int, int, float,
 ]:
     obbt = solve.obbt
     return (
@@ -917,6 +927,9 @@ def _metrics_from_solve(
         getattr(solve.loop, "cycle_sdp_skipped_cycle_count", 0),
         obbt.model_build_count if obbt is not None else 0,
         obbt.native_reoptimization_count if obbt is not None else 0,
+        getattr(solve.loop, "solver_attempt_count", 0),
+        getattr(solve.loop, "solver_recovered_solve_count", 0),
+        getattr(solve.loop, "solver_exhausted_recovery_count", 0),
         solve.loop.min_cycle_sdp_eigenvalue,
     )
 
@@ -976,7 +989,10 @@ def _result(
     root_metrics = (
         _metrics_from_solve(root_solve)
         if root_solve is not None
-        else (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, math.inf)
+        else (
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            math.inf,
+        )
     )
     return MatpowerFixedTapSpatialBNBResult(
         status=status,
@@ -1008,7 +1024,7 @@ def _result(
         obbt_solver_failure_count=metrics[8],
         obbt_model_build_count=metrics[11],
         obbt_native_reoptimization_count=metrics[12],
-        min_cycle_sdp_eigenvalue=metrics[13],
+        min_cycle_sdp_eigenvalue=metrics[16],
         cycle_mccormick_cut_count=metrics[3],
         cycle_discretized_mccormick_cut_count=metrics[4],
         cycle_sdp_cut_count=metrics[5],
@@ -1032,6 +1048,9 @@ def _result(
         cycle_sdp_skipped_cycle_count=metrics[10],
         root_cycle_sdp_solver_error_count=root_metrics[9],
         root_cycle_sdp_skipped_cycle_count=root_metrics[10],
+        kocuk_solver_attempt_count=metrics[13],
+        kocuk_solver_recovered_solve_count=metrics[14],
+        kocuk_solver_exhausted_recovery_count=metrics[15],
     )
 
 
