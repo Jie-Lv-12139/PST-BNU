@@ -1,0 +1,208 @@
+{
+  "schema_version": "jabr_nesta_table_v_hard_bnb_campaign_v1_preregistration",
+  "status": "FROZEN_BEFORE_FORMAL_EXECUTION",
+  "registered_at_utc": "2026-08-13T16:00:39Z",
+  "purpose": "Extend the complete 13-case short-wall Jabr Table-V B&B core matrix with long-wall certificate and incumbent-robustness probes on the public cases that remained time-limited. This campaign concerns Jabr Table-V no-PST public cases, not the 4-PST x 13-tap case14 model.",
+  "research_question": "At an equal 900-second kernel limit, do 4 or 8 Gurobi threads materially improve certified lower bounds, independently original-AC-audited gaps, or terminal status relative to one thread, and are any gains robust to selector drift?",
+  "budgets": {
+    "kernel_seconds_per_core": 900,
+    "cycle_sdp_root_seconds": 120,
+    "independent_original_ac_seconds_per_selector": 120,
+    "independent_original_ac_threads": 1,
+    "monitor_interval_seconds": 30
+  },
+  "group_order": [
+    {
+      "group_id": "case24_method_m",
+      "case_key": "nesta_case24_ieee_rts",
+      "method": "METHOD_M_JOINT_KOCUK_MISOCP_BNB_KERNEL",
+      "execution_order": [1, 4, 8]
+    },
+    {
+      "group_id": "case24_exact_miqcp",
+      "case_key": "nesta_case24_ieee_rts",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [4, 8, 1]
+    },
+    {
+      "group_id": "case29_method_m",
+      "case_key": "nesta_case29_edin",
+      "method": "METHOD_M_JOINT_KOCUK_MISOCP_BNB_KERNEL",
+      "execution_order": [8, 1, 4]
+    },
+    {
+      "group_id": "case29_exact_miqcp",
+      "case_key": "nesta_case29_edin",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [1, 4, 8]
+    },
+    {
+      "group_id": "case30_as_exact_miqcp",
+      "case_key": "nesta_case30_as",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [4, 8, 1]
+    },
+    {
+      "group_id": "case30_fsr_exact_miqcp",
+      "case_key": "nesta_case30_fsr",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [8, 1, 4]
+    },
+    {
+      "group_id": "case30_ieee_exact_miqcp",
+      "case_key": "nesta_case30_ieee",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [1, 4, 8]
+    },
+    {
+      "group_id": "case39_exact_miqcp",
+      "case_key": "nesta_case39_epri",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [4, 8, 1]
+    },
+    {
+      "group_id": "case14_exact_miqcp",
+      "case_key": "nesta_case14_ieee",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [8, 1, 4]
+    },
+    {
+      "group_id": "case9_exact_miqcp",
+      "case_key": "nesta_case9_wscc",
+      "method": "EXACT_JOINT_AC_MIQCP_BNB_KERNEL",
+      "execution_order": [1, 4, 8]
+    }
+  ],
+  "selection_rule": {
+    "basis": "Frozen 60-second complete Table-V matrix results only",
+    "method_m_cases": "case24 and case29 are the only Method-M rows that consumed the full short-wall budget; case29 returned bound-only certificates and case24 retained incumbents",
+    "exact_miqcp_cases": "public cases whose exact AC-MIQCP rows remained PARTIAL_OR_LIMIT at 60 seconds, ordered to cover case24/case29 paired comparisons first and then distinct 30/39/14/9 difficulty patterns",
+    "no_post_run_reordering": true
+  },
+  "fixed_models": {
+    "method_m": "joint binary-selector Kocuk MISOCP with exact selector-voltage disaggregation, edge minors, angle envelopes, and one case-specific cycle-SDP cut pool generated before all three core treatments",
+    "exact_miqcp": "factorized joint rectangular original-AC MIQCP with Gurobi NonConvex=2 and the identical generator/shunt endpoint controls",
+    "thermal_limits": "active-power branch limits for both kernels and independent fixed-control AC audit",
+    "relative_gap_tolerance": 0.00001,
+    "gurobi_seed": 0,
+    "mip_focus": "balanced",
+    "warm_start": "none",
+    "only_within_group_treatment_variable": "Gurobi Threads, equal to 1, 4, or 8"
+  },
+  "prior_wall_evidence": [
+    {
+      "role": "case14_4pst_timeprobe",
+      "path": "results/experiments/case14_literature_comparison_timeprobe_4h_v1.json",
+      "sha256": "7f648e2f773876674ca9fbf6200bd6864a0c6329ccc2fd404fb0693872fbdd95",
+      "wall_field": "total_new_run_wall_seconds",
+      "expected_wall_seconds": 14455.470763958001,
+      "comparison_scope": "runtime ledger only; never pooled into the no-PST Jabr comparison"
+    },
+    {
+      "role": "jabr_complete_short_core_matrix",
+      "path": "results/experiments/jabr_nesta_table_v_bnb_core_scaling_matrix_v1.json",
+      "sha256": "7c3e4b16ab2e17a8fa579f493ad66b3cb74102766bd35f1a55bcd06e74b7b268",
+      "wall_field": "matrix_wall_seconds",
+      "expected_wall_seconds": 3346.860499916016,
+      "comparison_scope": "complete 13-case Jabr Table-V 1/4/8-core screening matrix"
+    }
+  ],
+  "stop_rule": {
+    "minimum_total_evidenced_wall_seconds": 36000,
+    "prior_evidenced_wall_seconds": 17802.331263874017,
+    "minimum_new_campaign_wall_seconds_if_every_group_hits_limit": 18197.668736125983,
+    "boundary": "evaluate the threshold only after a complete 1/4/8-core group plus all returned-selector AC audits; never stop midway through a group",
+    "early_finishing_treatments": "use actual measured group wall, not requested time limits; proceed to the next frozen group if the threshold is not reached",
+    "maximum_scope": "stop after the frozen group list even if the ten-hour target is not reached, and mark PARTIAL rather than invent or tune cases"
+  },
+  "analysis_rules": {
+    "primary": "compare each certified lower bound to the independently original-AC-verified objective of that treatment's own returned selector, defining certified_gap=(AC objective-lower bound)/max(abs(AC objective),1)",
+    "secondary": "record native solver gap, objective, terminal class, selector, nodes, node throughput, and voltage/branch-flow errors against independent original AC",
+    "timing": "show speedup only for matching terminal classes; one replicate is factual and not a statistical performance claim",
+    "selector_drift": "retain and audit every distinct returned selector; never replace it with a comparator or one-core selector",
+    "adverse_results": "report nonmonotone lower bounds, worse gaps, missing incumbents, numerical limitations, and slower multicore runs unchanged",
+    "missing_metrics": "write null/PARTIAL; do not substitute a prior or cross-treatment metric"
+  },
+  "validity_gates": {
+    "required_logical_cpus": 8,
+    "original_ac_max_balance_residual_mva": 0.0000001,
+    "original_ac_max_limit_violation": 0.0000001,
+    "bound_order_tolerance": 0.0001,
+    "complete_core_product": [1, 4, 8]
+  },
+  "truth_firewall": {
+    "method_m_receives_short_matrix_selector": false,
+    "method_m_receives_miqcp_selector": false,
+    "method_m_receives_original_ac_truth": false,
+    "miqcp_receives_method_m_selector": false,
+    "miqcp_receives_original_ac_truth": false,
+    "complete_cartesian_vectors_materialized": false,
+    "independent_ac_runs_after_complete_core_group": true
+  },
+  "frozen_inputs": [
+    {
+      "role": "jabr_controls",
+      "path": "data/jabr/2024/table_v_discrete_controls.json",
+      "sha256": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a"
+    },
+    {
+      "role": "jabr_manifest",
+      "path": "data/jabr/2024/manifest.json",
+      "sha256": "ae0df7872116c0a968b023b8dfb2477a350239404788935df0a7129068bda30b"
+    },
+    {
+      "role": "short_core_preregistration",
+      "path": "experiments/jabr_nesta_table_v_bnb_core_scaling_v1_preregistration.json",
+      "sha256": "2c772c7065de6c51aa5b273ae52bf608613738c5080cf01981d033310a7d4b3e"
+    },
+    {
+      "role": "nesta_case24",
+      "path": "data/nesta/v0.7.0/nesta_case24_ieee_rts.m",
+      "sha256": "ee7ebb5729605c499bf3a02ceff696febf6a89359e21df5275f8091bb77154e7"
+    },
+    {
+      "role": "nesta_case29",
+      "path": "data/nesta/v0.7.0/nesta_case29_edin.m",
+      "sha256": "34e24d97eb15d0079ba386517aef7ef4e3254761ee782ad962c1858cf4786ceb"
+    },
+    {
+      "role": "nesta_case30_as",
+      "path": "data/nesta/v0.7.0/nesta_case30_as.m",
+      "sha256": "49aa347bc936c2303bdc79d044bc783726fca8a9a36235965eadf6b0228fc806"
+    },
+    {
+      "role": "nesta_case30_fsr",
+      "path": "data/nesta/v0.7.0/nesta_case30_fsr.m",
+      "sha256": "d878f0f28930751d336e0c15e542683ae637bf289eb074acc4ee7e9e97cefd78"
+    },
+    {
+      "role": "nesta_case30_ieee",
+      "path": "data/nesta/v0.7.0/nesta_case30_ieee.m",
+      "sha256": "43bd01b44ee6a2161ca8b039a226bbf16097de1df4d33c4b34069ac2c8a55bdf"
+    },
+    {
+      "role": "nesta_case39",
+      "path": "data/nesta/v0.7.0/nesta_case39_epri.m",
+      "sha256": "7128bf5e13b23fb0866ba24e19f5ab03a717f1707480662bc1a17ea7cf62208e"
+    },
+    {
+      "role": "nesta_case14",
+      "path": "data/nesta/v0.7.0/nesta_case14_ieee.m",
+      "sha256": "a18c8e6c974020f7e5b773aed2df66c022ef97442eb88fa994a30fb0daa0797b"
+    },
+    {
+      "role": "nesta_case9",
+      "path": "data/nesta/v0.7.0/nesta_case9_wscc.m",
+      "sha256": "6c7a55c007b47d27bba0ae3404b84651da10c9d847a119819f634d5e08520794"
+    }
+  ],
+  "source_hashes": {
+    "experiments/run_jabr_nesta_table_v_hard_bnb_group_v1.py": "a076c4c61bc1d4530cc116470e39c568ff19a57e4bbdbb05cb828467802d95c3",
+    "experiments/run_jabr_nesta_table_v_hard_bnb_campaign_v1.py": "76c6a6bf4e7405314a10897d8d1ca3a0cf6f4a826fe097b197916fff13691475",
+    "src/pst_decomp/jabr_joint_root.py": "02cda1a5935c72af69508d4153a24a18d39275cb782714f56682fda03853ff46",
+    "src/pst_decomp/jabr_joint_miqcp.py": "58783fdab91c3c4ee08b6c43939446a737191fb802cf1e122508e3d4862ceaee",
+    "src/pst_decomp/jabr_public_case.py": "d2376045afc773620b872084ac3674db311dd2faf7840adef092cf3511929274",
+    "src/pst_decomp/matpower_acopf.py": "d3628556e678cd6dd3cdd94c30b4992deb3ab2e578e19202c2c4b828a4aa5433"
+  },
+  "overwrite_policy": "refuse to overwrite formal group and campaign outputs; resume only hash-matching complete group artifacts"
+}
