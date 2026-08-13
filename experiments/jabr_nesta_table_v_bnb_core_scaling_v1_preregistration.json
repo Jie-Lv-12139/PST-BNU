@@ -1,0 +1,88 @@
+{
+  "schema_version": "jabr_nesta_table_v_bnb_core_scaling_v1_preregistration",
+  "status": "FROZEN_BEFORE_FORMAL_EXECUTION",
+  "registered_at_utc": "2026-08-13T12:58:24Z",
+  "purpose": "Measure branch-and-bound kernel scaling on the complete 13-case Jabr Table-V public NESTA scope. This is not the 4-PST x 13-tap experiment and does not change any network or device data.",
+  "scope_boundary": {
+    "method_m_kernel": "the joint binary-selector Kocuk MISOCP solved by Gurobi branch-and-bound with one frozen cycle-SDP cut pool per case",
+    "miqcp_kernel": "the exact joint rectangular AC-MIQCP solved by Gurobi NonConvex=2 spatial branch-and-bound",
+    "excluded_from_speedup_claim": "continuous-root cut generation, fixed-configuration Kocuk solves, original-AC verification, candidate-loop orchestration, file I/O, and the earlier 4-PST x 13-tap experiment",
+    "full_flow_interpretation": "use frozen single-core Method-M phase times only for an Amdahl-style upper-bound diagnostic; do not call it measured end-to-end multicore speedup"
+  },
+  "case_order": [
+    "nesta_case3_lmbd",
+    "nesta_case4_gs",
+    "nesta_case5_pjm",
+    "nesta_case6_c",
+    "nesta_case6_ww",
+    "nesta_case9_wscc",
+    "nesta_case14_ieee",
+    "nesta_case24_ieee_rts",
+    "nesta_case29_edin",
+    "nesta_case30_as",
+    "nesta_case30_fsr",
+    "nesta_case30_ieee",
+    "nesta_case39_epri"
+  ],
+  "core_budgets": [1, 4, 8],
+  "execution_order_cycle": [
+    [1, 4, 8],
+    [4, 8, 1],
+    [8, 1, 4]
+  ],
+  "fixed_models": {
+    "shared_network_and_controls": "the frozen NESTA v0.7.0 cases and Jabr author-companion endpoint domains already used by the Table-V comparison",
+    "method_m": "joint Kocuk MISOCP with exact selector-voltage disaggregation, edge minors, angle envelopes, and one case-specific network-only cycle-SDP cut pool generated before any treatment",
+    "miqcp": "exact joint rectangular AC equations with the same binary generator/shunt controls, active-flow thermal limits, zero direct switching cost, and no comparator warm start",
+    "gurobi_seed": 0,
+    "relative_gap_tolerance": 0.00001,
+    "only_treatment_variable": "Gurobi Threads in the selected B&B kernel"
+  },
+  "budgets": {
+    "cycle_sdp_root_seconds_per_case": 120,
+    "method_m_misocp_seconds_per_core": 60,
+    "exact_miqcp_seconds_per_core": 60,
+    "independent_original_ac_seconds_per_unique_selector": 60,
+    "independent_original_ac_threads": 1,
+    "monitor_interval_seconds": 30
+  },
+  "analysis_rules": {
+    "speedup": "report wall-time speedup only when both treatments reach the same terminal class; otherwise report status, bound, gap, nodes, and configuration divergence without a speedup claim",
+    "time_limited_rows": "compare certified lower bounds and independently AC-verified incumbents; node throughput is descriptive because parallel search paths need not visit the same nodes",
+    "configuration_drift": "retain and independently verify every distinct returned selector; never replace it with the one-core selector",
+    "positive_result_policy": "report nonmonotone or adverse scaling unchanged",
+    "replication_boundary": "one execution per case/core on one 10-logical-core host; timing is exploratory and not a statistical performance study",
+    "jabr_comparison_boundary": "Jabr OA timing is not rerun here because it is not the requested B&B kernel treatment"
+  },
+  "validity_gates": {
+    "original_ac_max_balance_residual_mva": 0.0000001,
+    "original_ac_max_limit_violation": 0.0000001,
+    "selector_integrality_tolerance": 0.000001,
+    "bound_order_tolerance": 0.0001,
+    "required_logical_cpus": 8
+  },
+  "frozen_inputs": {
+    "controls_path": "data/jabr/2024/table_v_discrete_controls.json",
+    "controls_sha256": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "jabr_manifest_path": "data/jabr/2024/manifest.json",
+    "jabr_manifest_sha256": "ae0df7872116c0a968b023b8dfb2477a350239404788935df0a7129068bda30b",
+    "base_method_m_preregistration_path": "experiments/jabr_nesta_table_v_misocp_matrix_v4_preregistration.json",
+    "base_method_m_preregistration_sha256": "2a1110cd7a403c983c57900c7757a8ba7bba02a586e48e0bd46d45556121fb8e"
+  },
+  "source_hashes": {
+    "experiments/run_jabr_nesta_table_v_bnb_core_scaling_case_v1.py": "6d57054607059785568037ee635e12e5b9a1364166e076b1df73d4dc1180d46c",
+    "experiments/run_jabr_nesta_table_v_bnb_core_scaling_matrix_v1.py": "0ed6a2f9397446e36961ff0c1575bd6f869753be637d1ec038f4a1114ce6568a",
+    "src/pst_decomp/jabr_joint_root.py": "02cda1a5935c72af69508d4153a24a18d39275cb782714f56682fda03853ff46",
+    "src/pst_decomp/jabr_joint_miqcp.py": "58783fdab91c3c4ee08b6c43939446a737191fb802cf1e122508e3d4862ceaee",
+    "src/pst_decomp/jabr_public_case.py": "d2376045afc773620b872084ac3674db311dd2faf7840adef092cf3511929274"
+  },
+  "overwrite_policy": "refuse to overwrite any case or matrix result",
+  "truth_firewall": {
+    "method_m_receives_jabr_selector": false,
+    "method_m_receives_miqcp_selector": false,
+    "method_m_receives_original_ac_truth": false,
+    "miqcp_receives_method_m_selector": false,
+    "complete_cartesian_vectors_materialized": false,
+    "independent_ac_runs_after_both_kernels": true
+  }
+}
