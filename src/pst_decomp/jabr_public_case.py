@@ -475,6 +475,36 @@ def audit_relaxation_state_against_original_ac(
     return comparison
 
 
+def audit_miqcp_state_against_original_ac(
+    study: MatpowerPSTCase,
+    predicted_voltage_magnitudes: Sequence[float],
+    predicted_branch_flows_mw_mvar: Sequence[Sequence[float]],
+    independent_ac: MatpowerACOPFResult,
+) -> dict:
+    """Compare an exact MIQCP incumbent state with a fresh fixed-control AC solve."""
+    if len(predicted_branch_flows_mw_mvar) != len(study.network.branches):
+        raise ValueError("predicted branch-flow count does not match the network")
+    if any(len(row) != 4 for row in predicted_branch_flows_mw_mvar):
+        raise ValueError("predicted branch flow must contain from/to P/Q")
+    flows = tuple(
+        (
+            complex(float(row[0]), float(row[1])),
+            complex(float(row[2]), float(row[3])),
+        )
+        for row in predicted_branch_flows_mw_mvar
+    )
+    comparison = _independent_ac_comparison(
+        study,
+        predicted_voltage_magnitudes,
+        flows,
+        independent_ac,
+    )
+    comparison["predicted_flow_definition"] = (
+        "exact rectangular AC-MIQCP branch expressions (from-P, from-Q, to-P, to-Q)"
+    )
+    return comparison
+
+
 def configuration_record(configuration: JabrDiscreteConfiguration) -> dict:
     return asdict(configuration)
 

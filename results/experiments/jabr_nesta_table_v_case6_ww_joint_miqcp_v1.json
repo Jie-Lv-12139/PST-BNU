@@ -1,0 +1,265 @@
+{
+  "case_key": "nesta_case6_ww",
+  "checks": {
+    "fixed_configuration_objective_match": true,
+    "independent_original_ac_verified": true,
+    "selector_integral": true
+  },
+  "environment": {
+    "git_commit": "7b6a22e60947a83f6fe6aaa4d9b7f6f38ecebe46",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "python_executable": "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+  },
+  "finished_at_utc": "2026-08-13T02:31:13.945913+00:00",
+  "independent_original_ac": {
+    "branch_from_mva": [
+      2.3719078884464397,
+      34.4026212985651,
+      24.28746755965161,
+      11.483032797943817,
+      65.55415383265233,
+      24.46921909508452,
+      27.408240127363833,
+      34.06374420200155,
+      78.23449496308166,
+      5.05579288284953,
+      9.128996418437268
+    ],
+    "branch_to_mva": [
+      2.0778234128733875,
+      35.37903758683237,
+      26.782317665261818,
+      5.1359925229846,
+      62.817269695458855,
+      25.45773972115505,
+      28.940661839434977,
+      34.47633831892187,
+      75.0260121752932,
+      3.9906278798672568,
+      4.505452317029005
+    ],
+    "lower_bound": 3125.529931560483,
+    "max_limit_violation": 5.102585021177219e-13,
+    "max_power_balance_residual_mva": 1.0763960286486976e-12,
+    "objective": 3125.529962048294,
+    "pg_mw": [
+      42.496721870922784,
+      93.5332096468891,
+      80.71469438178205
+    ],
+    "qg_mvar": [
+      38.09716477469384,
+      54.04100557761759,
+      83.95730888096931
+    ],
+    "relative_gap": 9.75444522636358e-09,
+    "runtime_seconds": 0.26340484619140625,
+    "solver_status_code": 2,
+    "status": "OPTIMAL",
+    "tap_vector": [
+      0
+    ],
+    "va_deg": [
+      0.0,
+      -0.038552395809063104,
+      0.011365903989410892,
+      -1.7733732804779203,
+      -2.3918696924209826,
+      -2.0713808173718946
+    ],
+    "vm": [
+      1.05,
+      1.0499999999999992,
+      1.0700000000005103,
+      0.9865642744674888,
+      0.9843392532192112,
+      1.0047021300575365
+    ]
+  },
+  "information_firewall": {
+    "comparator_configuration_or_state_used": false,
+    "complete_cartesian_vectors_materialized": false,
+    "independent_ac_warm_started_from_miqcp": false,
+    "static_start_policy": "all generators on, zero added shunts, native MATPOWER voltage and dispatch"
+  },
+  "input_hashes": {
+    "companion": "58be055fdc6690d58fd5a6ff6e2f15013a21b46f7990a66d6e85c67695f1add2",
+    "controls": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "network": "4a711ea5f569cf56521c1b323f526d8c45360fbc2c5bbdd41556b25417c1d226",
+    "preregistration": "191433ffa83ed62fe13bb71e8657900e499971f65a5e8c5207a15b43d88efe5b"
+  },
+  "miqcp": {
+    "binary_variable_count": 5,
+    "branch_flows_mw_mvar": [
+      [
+        0.23923606100742134,
+        -2.3245369387039245,
+        -0.23917118756765987,
+        -2.0853333144164408
+      ],
+      [
+        22.937999692478634,
+        25.614549795150104,
+        -22.348394622727433,
+        -27.40772040458473
+      ],
+      [
+        19.185214111929298,
+        14.85755731281955,
+        -18.678698558046403,
+        -19.17237446366327
+      ],
+      [
+        -2.006061353605265,
+        -11.306104044141202,
+        2.0369012325043876,
+        4.718103438636842
+      ],
+      [
+        51.96005391826591,
+        40.00838592992347,
+        -49.9691459190982,
+        -38.10236537580813
+      ],
+      [
+        19.721055348690722,
+        14.494701093389876,
+        -19.115341026090103,
+        -16.820391777524556
+      ],
+      [
+        24.18009063043859,
+        12.893505343953272,
+        -23.653365789034662,
+        -16.66839576407445
+      ],
+      [
+        27.571879383721544,
+        20.023660547088753,
+        -26.22611284702709,
+        -22.392375115838092
+      ],
+      [
+        51.158700053953915,
+        59.202421166531195,
+        -50.06532741514757,
+        -55.889885387866606
+      ],
+      [
+        2.317540541825642,
+        -4.489914219607142,
+        -2.3057721044298254,
+        -3.2553979863535942
+      ],
+      [
+        -3.6740754644067115,
+        -8.35946065662057,
+        3.718693204182234,
+        2.558281151941056
+      ]
+    ],
+    "cartesian_configuration_count": 16,
+    "cartesian_vectors_materialized": false,
+    "configuration": {
+      "capacitor_mvar_at_1pu": [
+        0.0
+      ],
+      "generator_on": [
+        1,
+        1,
+        1
+      ],
+      "inductor_mvar_at_1pu": []
+    },
+    "counts": {
+      "capacitors_connected": 0,
+      "generators_off": 0,
+      "inductors_connected": 0
+    },
+    "formulation": "jabr_rectangular_exact_joint_ac_miqcp_v1",
+    "lower_bound": 3125.4998440007394,
+    "max_limit_violation": 4.3590020482042746e-11,
+    "max_native_model_violation": 8.421444632530807e-10,
+    "max_power_balance_residual_mva": 1.6033053081653454e-07,
+    "maximum_selector_fractionality": 0.0,
+    "node_count": 677.0,
+    "objective": 3125.5302319648185,
+    "pg_mw": [
+      42.36244986541532,
+      93.61596735622254,
+      80.76748067017988
+    ],
+    "qg_mvar": [
+      38.14757016926558,
+      54.00515500870898,
+      83.9441851522568
+    ],
+    "relative_gap": 9.722498847844783e-06,
+    "runtime_seconds": 0.5381720066070557,
+    "selector_tap": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "selector_values": [
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      0.0,
+      1.0,
+      1.0,
+      0.0
+    ],
+    "solution_count": 2,
+    "solver_status_code": 2,
+    "static_start_policy": "all generators on, zero added shunts, native MATPOWER voltage and dispatch",
+    "status": "OPTIMAL",
+    "va_deg": [
+      0.0,
+      -0.031077911083791855,
+      0.020728055685950427,
+      -1.7683624511552856,
+      -2.385735539229375,
+      -2.0630632992320916
+    ],
+    "vm": [
+      1.05,
+      1.0500000000000114,
+      1.07000000004359,
+      0.9865573699623928,
+      0.9843357282798979,
+      1.00470265022402
+    ],
+    "work_units": 0.5979369840042612
+  },
+  "miqcp_state_vs_independent_original_ac": {
+    "branch_active_flow_max_abs_error_mw": 0.05754784463226681,
+    "branch_active_flow_rmse_mw": 0.028407284780659015,
+    "branch_reactive_flow_max_abs_error_mvar": 0.0288001405953473,
+    "branch_reactive_flow_rmse_mvar": 0.011203784357827661,
+    "independent_ac_balance_residual_mva": 1.0763960286486976e-12,
+    "independent_ac_lower_bound": 3125.529931560483,
+    "independent_ac_max_limit_violation": 5.102585021177219e-13,
+    "independent_ac_objective": 3125.529962048294,
+    "independent_ac_relative_gap": 9.75444522636358e-09,
+    "independent_ac_runtime_seconds": 0.26340484619140625,
+    "independent_ac_status": "OPTIMAL",
+    "predicted_flow_definition": "exact rectangular AC-MIQCP branch expressions (from-P, from-Q, to-P, to-Q)",
+    "voltage_magnitude_max_abs_error_pu": 6.904505095994828e-06,
+    "voltage_magnitude_rmse_pu": 3.17195946158428e-06
+  },
+  "model_dimensions": {
+    "branches": 11,
+    "buses": 6,
+    "capacitor_banks": 1,
+    "cartesian_configurations": 16,
+    "generators": 3,
+    "inductor_banks": 0
+  },
+  "schema_version": "jabr_nesta_table_v_joint_miqcp_case_v1",
+  "status": "PASS_GLOBAL_MIQCP_WITH_INDEPENDENT_AC",
+  "time_limit_seconds": 180.0
+}

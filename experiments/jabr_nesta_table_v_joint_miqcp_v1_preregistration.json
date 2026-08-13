@@ -1,0 +1,87 @@
+{
+  "schema_version": "jabr_nesta_table_v_joint_miqcp_preregistration_v1",
+  "registered_at": "2026-08-13T10:24:00+08:00",
+  "purpose": "Add a solver-backed exact joint AC-MIQCP comparator to the frozen 13-case Jabr Table-V-scope Jabr-MISOCP versus Method-M matrix, with a fresh independent fixed-configuration original-AC audit for every MIQCP incumbent",
+  "classification": "PROSPECTIVE_THIRD_METHOD_EXTENSION_NO_MANUSCRIPT_EDIT",
+  "extends_evidence": {
+    "comparison_path": "results/experiments/jabr_nesta_table_v_misocp_comparison_v6.json",
+    "comparison_sha256": "dcb5dd5f5d3bd269cb753c07516f1cb04e215d8dcab56aa86f7ea9c130edabd2",
+    "base_preregistration_path": "experiments/jabr_nesta_table_v_misocp_matrix_v1_preregistration.json",
+    "base_preregistration_sha256": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14"
+  },
+  "case_order": [
+    "nesta_case3_lmbd",
+    "nesta_case4_gs",
+    "nesta_case5_pjm",
+    "nesta_case6_c",
+    "nesta_case6_ww",
+    "nesta_case9_wscc",
+    "nesta_case14_ieee",
+    "nesta_case24_ieee_rts",
+    "nesta_case29_edin",
+    "nesta_case30_as",
+    "nesta_case30_fsr",
+    "nesta_case30_ieee",
+    "nesta_case39_epri"
+  ],
+  "frozen_inputs": {
+    "nesta_manifest": "data/nesta/v0.7.0/manifest.json",
+    "nesta_manifest_sha256": "dd19c7aae9aabcec49ea7081ccfe5a1c3197decc203c31e3d2776c04315a0a1f",
+    "jabr_manifest": "data/jabr/2024/manifest.json",
+    "jabr_manifest_sha256": "ae0df7872116c0a968b023b8dfb2477a350239404788935df0a7129068bda30b",
+    "controls": "data/jabr/2024/table_v_discrete_controls.json",
+    "controls_sha256": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a"
+  },
+  "joint_miqcp_model": {
+    "network": "same NESTA v0.7.0 typical-operation MATPOWER case used by the frozen comparison",
+    "voltage_model": "rectangular e/f voltages with exact v_sq=e^2+f^2 equalities and the original meshed AC branch equations",
+    "generator_switching": "one binary off/on block per listed generator; on enforces Pmin=0.2*Pmax and native Q limits",
+    "generator_cost": "exact convex quadratic active-power cost with the constant coefficient multiplied by the on binary; direct switching cost is zero",
+    "shunt_switching": "one binary one-hot block per author companion endpoint domain; exact binary-v_sq disaggregation supplies the voltage-dependent reactive injection",
+    "thermal_limits": "Jabr equations (17)-(18): absolute active power at both branch ends no greater than rateA",
+    "angle_limits": "native finite MATPOWER angle-difference limits",
+    "global_solver": "Gurobi NonConvex=2 spatial branch-and-bound MIQCP",
+    "cartesian_materialization": false,
+    "threads": 1,
+    "seed": 0,
+    "relative_gap_tolerance": 0.00001
+  },
+  "information_firewall": {
+    "static_start": "all generators on and every added shunt at its zero endpoint; native MATPOWER voltage and dispatch starts only",
+    "forbidden_inputs": [
+      "Method-M selector, incumbent, lower bound, state, cuts or evaluated configuration order",
+      "Jabr-MISOCP-OA selector, fixed-NLP state, objective or master bound",
+      "complete-enumeration best configuration or objective",
+      "independent original-AC solution from any unevaluated configuration"
+    ],
+    "independent_ac_policy": "run a fresh fixed-configuration original nonconvex AC solve only after MIQCP terminates; do not warm-start it from the MIQCP state"
+  },
+  "budgets": {
+    "miqcp_seconds_cartesian_at_most_256": 180,
+    "miqcp_seconds_cartesian_at_most_8192": 600,
+    "miqcp_seconds_cartesian_at_most_524288": 900,
+    "miqcp_seconds_above_524288": 1800,
+    "independent_original_ac_seconds_per_incumbent": 300,
+    "small_preflight_case": "nesta_case4_gs",
+    "small_preflight_seconds": 60,
+    "monitor_check_interval_seconds": 30,
+    "hard_timeout_policy": "each solve is stopped by its solver TimeLimit; the matrix runner does not restart or replace timed-out cases"
+  },
+  "acceptance": {
+    "original_ac_max_balance_residual_mva": 0.0000001,
+    "original_ac_max_limit_violation": 0.0000001,
+    "selector_integrality_tolerance": 0.0000001,
+    "fixed_configuration_objective_relative_tolerance": 0.0000001,
+    "partial_policy": "A time-limited incumbent, missing incumbent, nonzero global interval, failed independent AC audit, or missing requested metric is reported PARTIAL rather than upgraded by comparison with an existing result."
+  },
+  "required_metrics": [
+    "selected configuration and GO/CC/LC",
+    "MIQCP objective, global lower bound, relative gap, nodes, solutions, work and runtime",
+    "fresh original-AC objective, lower bound, residual, limit violation and runtime",
+    "MIQCP-state versus fresh original-AC voltage-magnitude and branch P/Q errors",
+    "relative economic differences versus frozen Method M and Jabr reproduction",
+    "all three factual runtimes and certificate boundaries"
+  ],
+  "analysis_rule": "Run all 13 cases in the frozen order and retain every result. Do not choose per-case algorithms or time limits after observing outcomes.",
+  "overwrite_policy": "refuse to overwrite any formal per-case or final v1 output"
+}

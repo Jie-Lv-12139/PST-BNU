@@ -1,0 +1,69 @@
+{
+  "case_key": "nesta_case30_fsr",
+  "checks": {
+    "fixed_configuration_objective_match": false,
+    "independent_original_ac_verified": false,
+    "selector_integral": null
+  },
+  "environment": {
+    "git_commit": "7b6a22e60947a83f6fe6aaa4d9b7f6f38ecebe46",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "python_executable": "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3"
+  },
+  "finished_at_utc": "2026-08-13T04:20:43.218266+00:00",
+  "independent_original_ac": null,
+  "information_firewall": {
+    "comparator_configuration_or_state_used": false,
+    "complete_cartesian_vectors_materialized": false,
+    "independent_ac_warm_started_from_miqcp": false,
+    "static_start_policy": "all generators on, zero added shunts, native MATPOWER voltage and dispatch"
+  },
+  "input_hashes": {
+    "companion": "5d429b432ca03e6a6f3f87441831cdb23d5df044cfabe4b5ccdf74dd15f1dd84",
+    "controls": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "network": "d878f0f28930751d336e0c15e542683ae637bf289eb074acc4ee7e9e97cefd78",
+    "preregistration": "191433ffa83ed62fe13bb71e8657900e499971f65a5e8c5207a15b43d88efe5b"
+  },
+  "miqcp": {
+    "binary_variable_count": 20,
+    "branch_flows_mw_mvar": [],
+    "cartesian_configuration_count": 8192,
+    "cartesian_vectors_materialized": false,
+    "configuration": null,
+    "counts": null,
+    "formulation": "jabr_rectangular_exact_joint_ac_miqcp_v1",
+    "lower_bound": 0.0,
+    "max_limit_violation": null,
+    "max_native_model_violation": null,
+    "max_power_balance_residual_mva": null,
+    "maximum_selector_fractionality": null,
+    "node_count": 1.0,
+    "objective": null,
+    "pg_mw": [],
+    "qg_mvar": [],
+    "relative_gap": null,
+    "runtime_seconds": 899.1728720664978,
+    "selector_tap": [],
+    "selector_values": [],
+    "solution_count": 0,
+    "solver_status_code": 9,
+    "static_start_policy": "all generators on, zero added shunts, native MATPOWER voltage and dispatch",
+    "status": "GUROBI_STATUS_9",
+    "va_deg": [],
+    "vm": [],
+    "work_units": 0.4417336000396117
+  },
+  "miqcp_state_vs_independent_original_ac": null,
+  "model_dimensions": {
+    "branches": 41,
+    "buses": 30,
+    "capacitor_banks": 5,
+    "cartesian_configurations": 8192,
+    "generators": 6,
+    "inductor_banks": 2
+  },
+  "schema_version": "jabr_nesta_table_v_joint_miqcp_case_v1",
+  "status": "PARTIAL_MIQCP_NO_INDEPENDENTLY_VERIFIED_INCUMBENT",
+  "time_limit_seconds": 600.0
+}

@@ -1,0 +1,1612 @@
+{
+  "analysis_registration": {
+    "path": "experiments/jabr_nesta_table_v_joint_miqcp_v1_analysis_registration.json",
+    "sha256": "405b8c556a68974c0af78cedc9a086e4a270fad226609003be792b36f1efa6bc"
+  },
+  "frozen_base_comparison": {
+    "path": "results/experiments/jabr_nesta_table_v_misocp_comparison_v6.json",
+    "sha256": "dcb5dd5f5d3bd269cb753c07516f1cb04e215d8dcab56aa86f7ea9c130edabd2"
+  },
+  "frozen_miqcp_matrix": {
+    "path": "results/experiments/jabr_nesta_table_v_joint_miqcp_matrix_v1.json",
+    "sha256": "0bb8d9dc970a572171474eeba174e5d20e1b6c50e5db9932dd86024a2d721510"
+  },
+  "generated_at_utc": "2026-08-13T06:21:48.012006+00:00",
+  "material_passport": {
+    "origin_mode": "validate",
+    "origin_skill": "experiment-agent",
+    "verification_status": "ANALYZED",
+    "version_label": "jabr_table_v_three_method_v1"
+  },
+  "normalization_rules": {
+    "case24_status": "Preserve the raw case status, but classify nesta_case24_ieee_rts as PARTIAL_AC_FEASIBLE_BUT_MIQCP_STATE_NOT_FIXED_CONFIGURATION_OPTIMAL because the fresh original-AC solve is feasible while the raw MIQCP and fixed-configuration objectives do not match.",
+    "economic_upper_bound": "For every feasible MIQCP selector, use the fresh independent original-AC objective, never the raw MIQCP state objective, for cross-method economic comparison.",
+    "infeasible_ac": "A globally infeasible MIQCP case needs no independent original-AC incumbent audit; this is N/A, not a failed verification.",
+    "miqcp_certificate_gap": "When both an independent original-AC upper bound and MIQCP global lower bound exist, report (AC_UB-LB)/AC_UB. Also retain the solver-reported MIQCP incumbent gap separately.",
+    "partial_policy": "Every time-limited MIQCP row, missing MIQCP incumbent, objective mismatch, open Method-M interval, or unavailable requested metric remains explicitly PARTIAL.",
+    "time_limit_overrun": "If solver-reported runtime exceeds max(requested+1 second, 1.01*requested), flag the overrun. Do not edit, rerun, or replace the frozen case.",
+    "timing_boundary": "Jabr algorithm time, Method-M accumulated lineage wall time, and MIQCP solver time are retained as factual but not treated as a controlled speed benchmark. Separate independent-AC time is shown where available."
+  },
+  "paper_usable_conclusion": "On the 13 public no-PST cases in the scope of Jabr Table V, the exact joint AC-MIQCP comparator reached the preregistered global gap tolerance or proved global infeasibility on 6 cases, whereas the Method-M MISOCP extension supplied 10 global certificates. Across the 11 AC-feasible cases, Method M produced an independently verified incumbent in all 11 and exact AC-MIQCP in 10; their verified objectives coincide on 8, Method M is about 0.00564% and 0.1979% cheaper on case14_ieee and case24_ieee_rts respectively, and MIQCP returned no incumbent on case30_fsr. Jabr's reproduced MISOCP-NLP OA is much faster on its native device model, but its OAG is not a global discrete certificate. Thus the supported Method-M advantage is certificate coverage and incumbent robustness, not speed; time-limited rows, the case24 MIQCP state mismatch, and solver-time overruns remain explicitly PARTIAL.",
+  "rows": [
+    {
+      "branches": 3,
+      "buses": 3,
+      "cartesian_configurations": 16,
+      "case": "3_lmbd",
+      "case_key": "nesta_case3_lmbd",
+      "comparison": {
+        "certificate_gap_comparison": "PASS_BOTH_GLOBAL_INFEASIBLE",
+        "relative_economic_difference_miqcp_minus_jabr_percent": null,
+        "relative_economic_difference_miqcp_minus_method_m_percent": null,
+        "same_miqcp_method_m_objective_within_1e_8_relative": null
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.07951949999551289,
+        "counts": null,
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": null,
+        "independent_original_ac_objective": null,
+        "independent_original_ac_verified": false,
+        "iterations": 1,
+        "master_nodes": null,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 0.5918034169881139,
+        "reported_oag_percent": null
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case3_lmbd_joint_miqcp_v1.json",
+          "sha256": "b8313e4b1652ba0e59a0c42a3d7ac79586401b5414e9a9210cccca6884816b02"
+        },
+        "certificate_is_global": true,
+        "certified_ac_upper_bound_gap_percent": null,
+        "comparison_status": "PASS_GLOBAL_INFEASIBLE",
+        "configuration": null,
+        "counts": null,
+        "fixed_configuration_objective_match": false,
+        "global_lower_bound": null,
+        "independent_original_ac_balance_residual_mva": null,
+        "independent_original_ac_lower_bound": null,
+        "independent_original_ac_max_limit_violation": null,
+        "independent_original_ac_objective": null,
+        "independent_original_ac_relative_gap": null,
+        "independent_original_ac_requested_time_limit_seconds": null,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": null,
+        "independent_original_ac_status": null,
+        "independent_original_ac_verified": false,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": null,
+        "miqcp_state_max_limit_violation": null,
+        "node_count": 0.0,
+        "raw_case_status": "PASS_GLOBAL_INFEASIBLE_MIQCP",
+        "raw_miqcp_objective": null,
+        "requested_time_limit_seconds": 180.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 0.0002999305725097656,
+        "solution_count": 0,
+        "solver_reported_gap_percent": null,
+        "solver_status": "INFEASIBLE",
+        "solver_status_code": 3,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": null,
+          "branch_active_flow_rmse_mw": null,
+          "branch_reactive_flow_max_abs_error_mvar": null,
+          "branch_reactive_flow_rmse_mvar": null,
+          "voltage_magnitude_max_abs_error_pu": null,
+          "voltage_magnitude_rmse_pu": null
+        },
+        "work_units": 0.00010642871970576848
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_INFEASIBLE",
+        "certified_gap_percent": null,
+        "certified_lower_bound": null,
+        "counts": null,
+        "independent_original_ac_balance_residual_mva": null,
+        "independent_original_ac_objective": null,
+        "independent_original_ac_verified": false,
+        "lineage_misocp_nodes": 0.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 1.687812957999995,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 0
+      }
+    },
+    {
+      "branches": 4,
+      "buses": 4,
+      "cartesian_configurations": 8,
+      "case": "4_gs",
+      "case_key": "nesta_case4_gs",
+      "comparison": {
+        "certificate_gap_comparison": "MIQCP_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.0,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.09984370799793396,
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 1,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 1.4620614646900755e-12,
+        "independent_original_ac_objective": 111.94213563447063,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 4.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 0.5878696669969941,
+        "reported_oag_percent": 1.184340983606029e-05
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case4_gs_joint_miqcp_v1.json",
+          "sha256": "80e71a1fb13b86e593df37443971e30aae1b712ae8c440e0698189df7d2ede84"
+        },
+        "certificate_is_global": true,
+        "certified_ac_upper_bound_gap_percent": 0.00017803352090322853,
+        "comparison_status": "PASS_GLOBAL_GAP_TOLERANCE_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            155.0
+          ],
+          "generator_on": [
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 1,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 111.94193633994519,
+        "independent_original_ac_balance_residual_mva": 1.4620614646900755e-12,
+        "independent_original_ac_lower_bound": 111.94213563447063,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 111.94213563447063,
+        "independent_original_ac_relative_gap": 0.0,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 0.04612994194030762,
+        "independent_original_ac_status": "OPTIMAL",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 1.764885747544649e-11,
+        "miqcp_state_max_limit_violation": 0.0,
+        "node_count": 351.0,
+        "raw_case_status": "PASS_GLOBAL_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 111.94213563547119,
+        "requested_time_limit_seconds": 180.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 0.11614489555358887,
+        "solution_count": 1,
+        "solver_reported_gap_percent": 0.00017803441471865537,
+        "solver_status": "OPTIMAL",
+        "solver_status_code": 2,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 2.797577280944097e-09,
+          "branch_active_flow_rmse_mw": 1.167135590064178e-09,
+          "branch_reactive_flow_max_abs_error_mvar": 9.374101139769664e-08,
+          "branch_reactive_flow_rmse_mvar": 5.207288557098422e-08,
+          "voltage_magnitude_max_abs_error_pu": 2.9601920914501534e-10,
+          "voltage_magnitude_rmse_pu": 2.814127614745616e-10
+        },
+        "work_units": 0.15552710973440034
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 0.0006696074935683309,
+        "certified_lower_bound": 111.94138606154196,
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 1,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 1.4620614646900755e-12,
+        "independent_original_ac_objective": 111.94213563447063,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 1.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 1.0814927500032354,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 1
+      }
+    },
+    {
+      "branches": 6,
+      "buses": 5,
+      "cartesian_configurations": 64,
+      "case": "5_pjm",
+      "case_key": "nesta_case5_pjm",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.0,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.12703695900563616,
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 5.116223484497958e-12,
+        "independent_original_ac_objective": 17494.970630662385,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 3.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 0.5999297910020687,
+        "reported_oag_percent": 8.991322528042269e-07
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case5_pjm_joint_miqcp_v1.json",
+          "sha256": "4f2d75e5d20c043fe0e93b5b49c72adb3192a86eaf032948f2a4a55ca294916e"
+        },
+        "certificate_is_global": true,
+        "certified_ac_upper_bound_gap_percent": 0.0009912040737520842,
+        "comparison_status": "PASS_GLOBAL_GAP_TOLERANCE_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            164.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 17494.797219800792,
+        "independent_original_ac_balance_residual_mva": 5.116223484497958e-12,
+        "independent_original_ac_lower_bound": 17494.97047800868,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 17494.970630662385,
+        "independent_original_ac_relative_gap": 8.72557653981151e-09,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 2.9029769897460938,
+        "independent_original_ac_status": "OPTIMAL",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 2.2647323355983173e-11,
+        "miqcp_state_max_limit_violation": 0.0,
+        "node_count": 37137.0,
+        "raw_case_status": "PASS_GLOBAL_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 17494.97063066271,
+        "requested_time_limit_seconds": 180.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 8.917251825332642,
+        "solution_count": 4,
+        "solver_reported_gap_percent": 0.0009912040756027698,
+        "solver_status": "OPTIMAL",
+        "solver_status_code": 2,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 3.487343747110572e-11,
+          "branch_active_flow_rmse_mw": 1.921414506550819e-11,
+          "branch_reactive_flow_max_abs_error_mvar": 1.3247074548417004e-09,
+          "branch_reactive_flow_rmse_mvar": 9.527764116641743e-10,
+          "voltage_magnitude_max_abs_error_pu": 4.583000645652646e-13,
+          "voltage_magnitude_rmse_pu": 2.9769930167854614e-13
+        },
+        "work_units": 13.747856323492966
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 1.087827350324066e-05,
+        "certified_lower_bound": 17494.96872751163,
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 5.116223484497958e-12,
+        "independent_original_ac_objective": 17494.970630662385,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 10.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 47.62384695799847,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 8
+      }
+    },
+    {
+      "branches": 7,
+      "buses": 6,
+      "cartesian_configurations": 8,
+      "case": "6_c",
+      "case_key": "nesta_case6_c",
+      "comparison": {
+        "certificate_gap_comparison": "PASS_BOTH_GLOBAL_INFEASIBLE",
+        "relative_economic_difference_miqcp_minus_jabr_percent": null,
+        "relative_economic_difference_miqcp_minus_method_m_percent": null,
+        "same_miqcp_method_m_objective_within_1e_8_relative": null
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.10253866700804792,
+        "counts": null,
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": null,
+        "independent_original_ac_objective": null,
+        "independent_original_ac_verified": false,
+        "iterations": 1,
+        "master_nodes": null,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 0.7001011660031509,
+        "reported_oag_percent": null
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case6_c_joint_miqcp_v1.json",
+          "sha256": "6ddbd27c203102162dae0e1e4f3bbc696aeb6448382ed6ee38bca075958681de"
+        },
+        "certificate_is_global": true,
+        "certified_ac_upper_bound_gap_percent": null,
+        "comparison_status": "PASS_GLOBAL_INFEASIBLE",
+        "configuration": null,
+        "counts": null,
+        "fixed_configuration_objective_match": false,
+        "global_lower_bound": null,
+        "independent_original_ac_balance_residual_mva": null,
+        "independent_original_ac_lower_bound": null,
+        "independent_original_ac_max_limit_violation": null,
+        "independent_original_ac_objective": null,
+        "independent_original_ac_relative_gap": null,
+        "independent_original_ac_requested_time_limit_seconds": null,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": null,
+        "independent_original_ac_status": null,
+        "independent_original_ac_verified": false,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": null,
+        "miqcp_state_max_limit_violation": null,
+        "node_count": 74.0,
+        "raw_case_status": "PASS_GLOBAL_INFEASIBLE_MIQCP",
+        "raw_miqcp_objective": null,
+        "requested_time_limit_seconds": 180.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 0.17505097389221191,
+        "solution_count": 0,
+        "solver_reported_gap_percent": null,
+        "solver_status": "INFEASIBLE",
+        "solver_status_code": 3,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": null,
+          "branch_active_flow_rmse_mw": null,
+          "branch_reactive_flow_max_abs_error_mvar": null,
+          "branch_reactive_flow_rmse_mvar": null,
+          "voltage_magnitude_max_abs_error_pu": null,
+          "voltage_magnitude_rmse_pu": null
+        },
+        "work_units": 0.2992564855699431
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_INFEASIBLE",
+        "certified_gap_percent": null,
+        "certified_lower_bound": null,
+        "counts": null,
+        "independent_original_ac_balance_residual_mva": null,
+        "independent_original_ac_objective": null,
+        "independent_original_ac_verified": false,
+        "lineage_misocp_nodes": 1.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 1.3167293330043321,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 0
+      }
+    },
+    {
+      "branches": 11,
+      "buses": 6,
+      "cartesian_configurations": 16,
+      "case": "6_ww",
+      "case_key": "nesta_case6_ww",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.0,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.21025308399111964,
+        "counts": {
+          "capacitors_connected": 0,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 1.0763960286486976e-12,
+        "independent_original_ac_objective": 3125.529962048294,
+        "independent_original_ac_verified": true,
+        "iterations": 3,
+        "master_nodes": 15.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 0.6663130000088131,
+        "reported_oag_percent": 0.03926813664388528
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case6_ww_joint_miqcp_v1.json",
+          "sha256": "7cc57921e747aeb1c9236a3e8a5672a0cfe46bed2253cea3c336284403ba75bc"
+        },
+        "certificate_is_global": true,
+        "certified_ac_upper_bound_gap_percent": 0.0009636141044921104,
+        "comparison_status": "PASS_GLOBAL_GAP_TOLERANCE_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "counts": {
+          "capacitors_connected": 0,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 3125.4998440007394,
+        "independent_original_ac_balance_residual_mva": 1.0763960286486976e-12,
+        "independent_original_ac_lower_bound": 3125.529931560483,
+        "independent_original_ac_max_limit_violation": 5.102585021177219e-13,
+        "independent_original_ac_objective": 3125.529962048294,
+        "independent_original_ac_relative_gap": 9.75444522636358e-09,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 0.26340484619140625,
+        "independent_original_ac_status": "OPTIMAL",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 1.6033053081653454e-07,
+        "miqcp_state_max_limit_violation": 4.3590020482042746e-11,
+        "node_count": 677.0,
+        "raw_case_status": "PASS_GLOBAL_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 3125.5302319648185,
+        "requested_time_limit_seconds": 180.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 0.5381720066070557,
+        "solution_count": 2,
+        "solver_reported_gap_percent": 0.0009722498847844782,
+        "solver_status": "OPTIMAL",
+        "solver_status_code": 2,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 0.05754784463226681,
+          "branch_active_flow_rmse_mw": 0.028407284780659015,
+          "branch_reactive_flow_max_abs_error_mvar": 0.0288001405953473,
+          "branch_reactive_flow_rmse_mvar": 0.011203784357827661,
+          "voltage_magnitude_max_abs_error_pu": 6.904505095994828e-06,
+          "voltage_magnitude_rmse_pu": 3.17195946158428e-06
+        },
+        "work_units": 0.5979369840042612
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 1.3569161021601092e-06,
+        "certified_lower_bound": 3125.5299196374744,
+        "counts": {
+          "capacitors_connected": 0,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 1.0763960286486976e-12,
+        "independent_original_ac_objective": 3125.529962048294,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 15.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 7.3905832919845125,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 1
+      }
+    },
+    {
+      "branches": 9,
+      "buses": 9,
+      "cartesian_configurations": 32,
+      "case": "9_wscc",
+      "case_key": "nesta_case9_wscc",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.0,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.13119374999951106,
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 5.828183206634173e-13,
+        "independent_original_ac_objective": 5295.105262008021,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 3.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 0.620051792007871,
+        "reported_oag_percent": 2.6400318289488123
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case9_wscc_joint_miqcp_v1.json",
+          "sha256": "1e4bd28ff92c5d5b385dfaf2fed47eeb9140998c39d8c768af679fd383f39c96"
+        },
+        "certificate_is_global": true,
+        "certified_ac_upper_bound_gap_percent": 0.0009997743951303073,
+        "comparison_status": "PASS_GLOBAL_GAP_TOLERANCE_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            26.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0
+          ]
+        },
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 5295.052322901416,
+        "independent_original_ac_balance_residual_mva": 5.828183206634173e-13,
+        "independent_original_ac_lower_bound": 5295.1052092038435,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 5295.105262008021,
+        "independent_original_ac_relative_gap": 9.972262069391325e-09,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 35.78885006904602,
+        "independent_original_ac_status": "OPTIMAL",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 2.6954856257624814e-10,
+        "miqcp_state_max_limit_violation": 0.0,
+        "node_count": 121640.0,
+        "raw_case_status": "PASS_GLOBAL_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 5295.105262007353,
+        "requested_time_limit_seconds": 180.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 52.48872184753418,
+        "solution_count": 3,
+        "solver_reported_gap_percent": 0.0009997743825231466,
+        "solver_status": "OPTIMAL",
+        "solver_status_code": 2,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 8.332534662258695e-11,
+          "branch_active_flow_rmse_mw": 5.255069787338716e-11,
+          "branch_reactive_flow_max_abs_error_mvar": 8.71983907302365e-09,
+          "branch_reactive_flow_rmse_mvar": 4.931691358839344e-09,
+          "voltage_magnitude_max_abs_error_pu": 1.6320500506594726e-11,
+          "voltage_magnitude_rmse_pu": 7.794557569296945e-12
+        },
+        "work_units": 60.12403890742956
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 2.4018359586355134e-05,
+        "certified_lower_bound": 5295.103990210599,
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 5.828183206634173e-13,
+        "independent_original_ac_objective": 5295.105262008021,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 2.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 65.11424795800122,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 1
+      }
+    },
+    {
+      "branches": 20,
+      "buses": 14,
+      "cartesian_configurations": 256,
+      "case": "14_ieee",
+      "case_key": "nesta_case14_ieee",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.005642237199873439,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.005642237199873439,
+        "same_miqcp_method_m_objective_within_1e_8_relative": false
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.26239091699244455,
+        "counts": {
+          "capacitors_connected": 2,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 3.9428229871242034e-10,
+        "independent_original_ac_objective": 243.99321659326046,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 13.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 0.8545704999996815,
+        "reported_oag_percent": 1.7836981277058764e-06
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case14_ieee_joint_miqcp_v1.json",
+          "sha256": "ad1ec31679752e80dec6308f1237c620962c16a081091ee7da986fad9ece7c77"
+        },
+        "certificate_is_global": false,
+        "certified_ac_upper_bound_gap_percent": 1.8831315767674315,
+        "comparison_status": "PARTIAL_TIME_LIMITED_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            12.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0
+          ]
+        },
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 239.41201071783058,
+        "independent_original_ac_balance_residual_mva": 5.2470958801350445e-12,
+        "independent_original_ac_lower_bound": 243.28669095999692,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 244.00698326929225,
+        "independent_original_ac_relative_gap": 0.0029519331768484616,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 300.00014305114746,
+        "independent_original_ac_status": "TIME_LIMIT_WITH_SOLUTION",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 1.3415859302242214e-10,
+        "miqcp_state_max_limit_violation": 0.0,
+        "node_count": 304975.0,
+        "raw_case_status": "PARTIAL_TIME_LIMITED_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 244.00698329180202,
+        "requested_time_limit_seconds": 180.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 180.00014209747314,
+        "solution_count": 4,
+        "solver_reported_gap_percent": 1.883131585818762,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "solver_status_code": 9,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 5.2847497045149794e-08,
+          "branch_active_flow_rmse_mw": 2.506133841284477e-08,
+          "branch_reactive_flow_max_abs_error_mvar": 8.308023611292015e-07,
+          "branch_reactive_flow_rmse_mvar": 3.0662534192445115e-07,
+          "voltage_magnitude_max_abs_error_pu": 3.5850904467338296e-09,
+          "voltage_magnitude_rmse_pu": 1.6810667354945338e-09
+        },
+        "work_units": 345.71170799300614
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 2.093909704654824e-06,
+        "certified_lower_bound": 243.99321148426282,
+        "counts": {
+          "capacitors_connected": 2,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 3.9428229871242034e-10,
+        "independent_original_ac_objective": 243.99321659326046,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 3.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 309.7305118749937,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 1
+      }
+    },
+    {
+      "branches": 38,
+      "buses": 24,
+      "cartesian_configurations": 137438953472,
+      "case": "24_ieee_rts",
+      "case_key": "nesta_case24_ieee_rts",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.19787495251726034,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.19787495251726034,
+        "same_miqcp_method_m_objective_within_1e_8_relative": false
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 1.0299396249902202,
+        "counts": {
+          "capacitors_connected": 2,
+          "generators_off": 11,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 8.86962537346886e-11,
+        "independent_original_ac_objective": 54938.601665596965,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 78.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 1.7277390829985961,
+        "reported_oag_percent": 0.019679420355296344
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case24_ieee_rts_joint_miqcp_v1.json",
+          "sha256": "74a933fa073fd4a785fe7634945410052dc83baa37a98429f21f91a20cbd2c6f"
+        },
+        "certificate_is_global": false,
+        "certified_ac_upper_bound_gap_percent": 0.9900493569557973,
+        "comparison_status": "PARTIAL_AC_FEASIBLE_BUT_MIQCP_STATE_NOT_FIXED_CONFIGURATION_OPTIMAL",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            58.0,
+            73.0,
+            0.0
+          ],
+          "generator_on": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0
+          ]
+        },
+        "counts": {
+          "capacitors_connected": 2,
+          "generators_off": 10,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": false,
+        "global_lower_bound": 54502.31584504345,
+        "independent_original_ac_balance_residual_mva": 8.847041418963339e-11,
+        "independent_original_ac_lower_bound": 55014.853005351695,
+        "independent_original_ac_max_limit_violation": 4.440892098500626e-16,
+        "independent_original_ac_objective": 55047.31139755641,
+        "independent_original_ac_relative_gap": 0.0005896453683323334,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 300.0003979206085,
+        "independent_original_ac_status": "TIME_LIMIT_WITH_SOLUTION",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 6.120911602114809e-06,
+        "miqcp_state_max_limit_violation": 4.440892098500626e-16,
+        "node_count": 395864.0,
+        "raw_case_status": "PARTIAL_MIQCP_NO_INDEPENDENTLY_VERIFIED_INCUMBENT",
+        "raw_miqcp_objective": 55209.44858142878,
+        "requested_time_limit_seconds": 1800.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 1800.0005350112915,
+        "solution_count": 7,
+        "solver_reported_gap_percent": 1.2808183283018528,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "solver_status_code": 9,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 3.1658748385710282,
+          "branch_active_flow_rmse_mw": 1.0743848606700053,
+          "branch_reactive_flow_max_abs_error_mvar": 48.127517120277574,
+          "branch_reactive_flow_rmse_mvar": 15.400317029187276,
+          "voltage_magnitude_max_abs_error_pu": 0.045683761384222366,
+          "voltage_magnitude_rmse_pu": 0.019938081208865276
+        },
+        "work_units": 3915.380763555667
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 0.0006292744557481961,
+        "certified_lower_bound": 54938.25595101034,
+        "counts": {
+          "capacitors_connected": 2,
+          "generators_off": 11,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 8.86962537346886e-11,
+        "independent_original_ac_objective": 54938.601665596965,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 1229.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 812.974556000001,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 1
+      }
+    },
+    {
+      "branches": 99,
+      "buses": 29,
+      "cartesian_configurations": 295147905179352825856,
+      "case": "29_edin",
+      "case_key": "nesta_case29_edin",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": -0.05601791603412411,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 2.4395789580012206,
+        "counts": {
+          "capacitors_connected": 0,
+          "generators_off": 28,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 6.488234337326468e-11,
+        "independent_original_ac_objective": 29914.829462553633,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 20.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 3.1806804580119206,
+        "reported_oag_percent": 4.338728733642197e-07
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case29_edin_joint_miqcp_v1.json",
+          "sha256": "c3c296bfe17ea988b66fbaec118a237df740e2eec4d00aa4973f856bc5677d23"
+        },
+        "certificate_is_global": false,
+        "certified_ac_upper_bound_gap_percent": 0.2897325984723326,
+        "comparison_status": "PARTIAL_TIME_LIMITED_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            1,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0
+          ]
+        },
+        "counts": {
+          "capacitors_connected": 0,
+          "generators_off": 30,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 29811.44733818862,
+        "independent_original_ac_balance_residual_mva": 3.502307237730944e-11,
+        "independent_original_ac_lower_bound": 29847.438148927562,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 29898.071798503548,
+        "independent_original_ac_relative_gap": 0.0016935423099265004,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 300.00035095214844,
+        "independent_original_ac_status": "TIME_LIMIT_WITH_SOLUTION",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 2.2775894073956003e-08,
+        "miqcp_state_max_limit_violation": 1.1368683772161603e-13,
+        "node_count": 183937.0,
+        "raw_case_status": "PARTIAL_TIME_LIMITED_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 29898.07179854177,
+        "requested_time_limit_seconds": 1800.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 1800.0004079341888,
+        "solution_count": 6,
+        "solver_reported_gap_percent": 0.2897325985997986,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "solver_status_code": 9,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 1.8976379578816704e-08,
+          "branch_active_flow_rmse_mw": 4.3866115853485e-09,
+          "branch_reactive_flow_max_abs_error_mvar": 1.3069802662357688e-07,
+          "branch_reactive_flow_rmse_mvar": 3.2398606590124914e-08,
+          "voltage_magnitude_max_abs_error_pu": 7.147393787931833e-12,
+          "voltage_magnitude_rmse_pu": 2.56970128461268e-12
+        },
+        "work_units": 4376.140240662717
+      },
+      "method_m": {
+        "certificate_is_global": false,
+        "certificate_status": "PARTIAL_OPEN_INTERVAL",
+        "certified_gap_percent": 0.05402173582012529,
+        "certified_lower_bound": 29881.92034114125,
+        "counts": {
+          "capacitors_connected": 0,
+          "generators_off": 30,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 3.502307237730944e-11,
+        "independent_original_ac_objective": 29898.071798503548,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 1093.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 7398.209088374977,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 11
+      }
+    },
+    {
+      "branches": 41,
+      "buses": 30,
+      "cartesian_configurations": 8192,
+      "case": "30_as",
+      "case_key": "nesta_case30_as",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 2.831361000385233e-14,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.7243062909983564,
+        "counts": {
+          "capacitors_connected": 2,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 8.075412753250588e-12,
+        "independent_original_ac_objective": 803.054345285874,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 14.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 1.3226808750041528,
+        "reported_oag_percent": 0.31200969416475405
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case30_as_joint_miqcp_v1.json",
+          "sha256": "00767d2942df0c43a507421c447a78838407078bc3b5cc43dade2a75a3d6d62d"
+        },
+        "certificate_is_global": false,
+        "certified_ac_upper_bound_gap_percent": 32.11075019990751,
+        "comparison_status": "PARTIAL_TIME_LIMITED_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            7.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0,
+            0.0
+          ]
+        },
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 545.1875705016245,
+        "independent_original_ac_balance_residual_mva": 7.41473133968784e-12,
+        "independent_original_ac_lower_bound": 563.5119925114013,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 803.0543452858742,
+        "independent_original_ac_relative_gap": 0.29828909360947387,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": 300.0006859302521,
+        "independent_original_ac_status": "TIME_LIMIT_WITH_SOLUTION",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 4.1486156126080705e-11,
+        "miqcp_state_max_limit_violation": 0.0,
+        "node_count": 134427.0,
+        "raw_case_status": "PARTIAL_TIME_LIMITED_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 803.0543452867028,
+        "requested_time_limit_seconds": 600.0,
+        "runtime_overrun_flag": false,
+        "runtime_seconds": 600.0002300739288,
+        "solution_count": 6,
+        "solver_reported_gap_percent": 32.11075019997755,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "solver_status_code": 9,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 4.582204837788595e-09,
+          "branch_active_flow_rmse_mw": 1.4258687696674693e-09,
+          "branch_reactive_flow_max_abs_error_mvar": 3.543356541513276e-08,
+          "branch_reactive_flow_rmse_mvar": 7.569870911733295e-09,
+          "voltage_magnitude_max_abs_error_pu": 8.932188322319234e-11,
+          "voltage_magnitude_rmse_pu": 2.5478471830289065e-11
+        },
+        "work_units": 771.6721195683273
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 7.059329629338435e-05,
+        "certified_lower_bound": 803.0537783833408,
+        "counts": {
+          "capacitors_connected": 1,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 7.41473133968784e-12,
+        "independent_original_ac_objective": 803.0543452858742,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 14.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 369.9149556249904,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 1
+      }
+    },
+    {
+      "branches": 41,
+      "buses": 30,
+      "cartesian_configurations": 8192,
+      "case": "30_fsr",
+      "case_key": "nesta_case30_fsr",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_STRONGER_MIQCP_NO_INCUMBENT",
+        "relative_economic_difference_miqcp_minus_jabr_percent": null,
+        "relative_economic_difference_miqcp_minus_method_m_percent": null,
+        "same_miqcp_method_m_objective_within_1e_8_relative": null
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.976187166001182,
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 1.6298487834144658e-12,
+        "independent_original_ac_objective": 574.2668730285393,
+        "independent_original_ac_verified": true,
+        "iterations": 3,
+        "master_nodes": 57.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 1.6562195000005886,
+        "reported_oag_percent": 0.6375894810909657
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case30_fsr_joint_miqcp_v1.json",
+          "sha256": "6719d19b8970f3deaa11e73984649f2aa32a7ae213ed4ea817d397b161cf2344"
+        },
+        "certificate_is_global": false,
+        "certified_ac_upper_bound_gap_percent": null,
+        "comparison_status": "PARTIAL_TIME_LIMIT_NO_INCUMBENT",
+        "configuration": null,
+        "counts": null,
+        "fixed_configuration_objective_match": false,
+        "global_lower_bound": 0.0,
+        "independent_original_ac_balance_residual_mva": null,
+        "independent_original_ac_lower_bound": null,
+        "independent_original_ac_max_limit_violation": null,
+        "independent_original_ac_objective": null,
+        "independent_original_ac_relative_gap": null,
+        "independent_original_ac_requested_time_limit_seconds": null,
+        "independent_original_ac_runtime_overrun_flag": false,
+        "independent_original_ac_runtime_seconds": null,
+        "independent_original_ac_status": null,
+        "independent_original_ac_verified": false,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": null,
+        "miqcp_state_max_limit_violation": null,
+        "node_count": 1.0,
+        "raw_case_status": "PARTIAL_MIQCP_NO_INDEPENDENTLY_VERIFIED_INCUMBENT",
+        "raw_miqcp_objective": null,
+        "requested_time_limit_seconds": 600.0,
+        "runtime_overrun_flag": true,
+        "runtime_seconds": 899.1728720664978,
+        "solution_count": 0,
+        "solver_reported_gap_percent": null,
+        "solver_status": "TIME_LIMIT_NO_SOLUTION",
+        "solver_status_code": 9,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": null,
+          "branch_active_flow_rmse_mw": null,
+          "branch_reactive_flow_max_abs_error_mvar": null,
+          "branch_reactive_flow_rmse_mvar": null,
+          "voltage_magnitude_max_abs_error_pu": null,
+          "voltage_magnitude_rmse_pu": null
+        },
+        "work_units": 0.4417336000396117
+      },
+      "method_m": {
+        "certificate_is_global": false,
+        "certificate_status": "PARTIAL_OPEN_INTERVAL",
+        "certified_gap_percent": 0.001002362893976699,
+        "certified_lower_bound": 574.2611167904917,
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 1.6298487834144658e-12,
+        "independent_original_ac_objective": 574.2668730285393,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 172.0,
+        "lineage_spatial_nodes": 382.0,
+        "lineage_wall_seconds": 2276.627737917006,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 5
+      }
+    },
+    {
+      "branches": 41,
+      "buses": 30,
+      "cartesian_configurations": 8192,
+      "case": "30_ieee",
+      "case_key": "nesta_case30_ieee",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.0,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.5399534999887692,
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 1.6871314841287607e-10,
+        "independent_original_ac_objective": 204.47878217164003,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 40.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 1.182294041995192,
+        "reported_oag_percent": 6.810292143594825e-05
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case30_ieee_joint_miqcp_v1.json",
+          "sha256": "85dec2b104e1779c2030cefad5a817c1b7e5a4d931bbb68c741f56df7477ba31"
+        },
+        "certificate_is_global": false,
+        "certified_ac_upper_bound_gap_percent": 1.0137949295181103,
+        "comparison_status": "PARTIAL_TIME_LIMITED_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            7.0,
+            9.0,
+            10.0,
+            0.0,
+            8.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0,
+            0.0
+          ]
+        },
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 202.40578664604357,
+        "independent_original_ac_balance_residual_mva": 1.6871314841287607e-10,
+        "independent_original_ac_lower_bound": 204.0263482113739,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 204.47878217164003,
+        "independent_original_ac_relative_gap": 0.002212620573445973,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": true,
+        "independent_original_ac_runtime_seconds": 317.7387330532074,
+        "independent_original_ac_status": "TIME_LIMIT_WITH_SOLUTION",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 4.0859304492867284e-10,
+        "miqcp_state_max_limit_violation": 0.0,
+        "node_count": 30105.0,
+        "raw_case_status": "PARTIAL_TIME_LIMITED_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 204.47878217194838,
+        "requested_time_limit_seconds": 600.0,
+        "runtime_overrun_flag": true,
+        "runtime_seconds": 996.8793098926544,
+        "solution_count": 7,
+        "solver_reported_gap_percent": 1.013794929667378,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "solver_status_code": 9,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 3.04437222098386e-08,
+          "branch_active_flow_rmse_mw": 1.1634112534840842e-08,
+          "branch_reactive_flow_max_abs_error_mvar": 9.470017374724193e-07,
+          "branch_reactive_flow_rmse_mvar": 1.7761077369319354e-07,
+          "voltage_magnitude_max_abs_error_pu": 9.830978253688727e-10,
+          "voltage_magnitude_rmse_pu": 3.509829514047082e-10
+        },
+        "work_units": 197.99140124159294
+      },
+      "method_m": {
+        "certificate_is_global": true,
+        "certificate_status": "PASS_GLOBAL_GAP_TOLERANCE",
+        "certified_gap_percent": 6.477120741348102e-05,
+        "certified_lower_bound": 204.47864972826392,
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 0
+        },
+        "independent_original_ac_balance_residual_mva": 1.6871314841287607e-10,
+        "independent_original_ac_objective": 204.47878217164003,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 125.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 690.994277832986,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 2
+      }
+    },
+    {
+      "branches": 46,
+      "buses": 39,
+      "cartesian_configurations": 524288,
+      "case": "39_epri",
+      "case_key": "nesta_case39_epri",
+      "comparison": {
+        "certificate_gap_comparison": "METHOD_M_TIGHTER",
+        "relative_economic_difference_miqcp_minus_jabr_percent": 0.0,
+        "relative_economic_difference_miqcp_minus_method_m_percent": 0.0,
+        "same_miqcp_method_m_objective_within_1e_8_relative": true
+      },
+      "jabr_reproduction": {
+        "algorithm_runtime_seconds": 0.8044897910003783,
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 1
+        },
+        "global_certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+        "independent_original_ac_balance_residual_mva": 6.736904449291141e-12,
+        "independent_original_ac_objective": 96498.7303712158,
+        "independent_original_ac_verified": true,
+        "iterations": 2,
+        "master_nodes": 16.0,
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION_REPRODUCTION",
+        "pipeline_runtime_seconds": 1.4778928749874467,
+        "reported_oag_percent": 0.1986093134359085
+      },
+      "joint_ac_miqcp": {
+        "artifact": {
+          "path": "results/experiments/jabr_nesta_table_v_case39_epri_joint_miqcp_v1.json",
+          "sha256": "10afe7bd99b501dff3266b9dadfd5b72f95bca39ea705c04c5b3d5d5ddb00d03"
+        },
+        "certificate_is_global": false,
+        "certified_ac_upper_bound_gap_percent": 0.7188308255332126,
+        "comparison_status": "PARTIAL_TIME_LIMITED_WITH_INDEPENDENT_AC",
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            77.0,
+            85.0,
+            62.0,
+            69.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0,
+            0.0,
+            -77.0
+          ]
+        },
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 1
+        },
+        "fixed_configuration_objective_match": true,
+        "global_lower_bound": 95805.06775105932,
+        "independent_original_ac_balance_residual_mva": 6.736904449291141e-12,
+        "independent_original_ac_lower_bound": 95748.55778044264,
+        "independent_original_ac_max_limit_violation": 0.0,
+        "independent_original_ac_objective": 96498.7303712158,
+        "independent_original_ac_relative_gap": 0.007773911510414292,
+        "independent_original_ac_requested_time_limit_seconds": 300.0,
+        "independent_original_ac_runtime_overrun_flag": true,
+        "independent_original_ac_runtime_seconds": 952.9650239944458,
+        "independent_original_ac_status": "TIME_LIMIT_WITH_SOLUTION",
+        "independent_original_ac_verified": true,
+        "method": "JABR_RECTANGULAR_EXACT_JOINT_AC_MIQCP_V1",
+        "miqcp_state_balance_residual_mva": 1.4007899847284454e-09,
+        "miqcp_state_max_limit_violation": 0.0,
+        "node_count": 2663.0,
+        "raw_case_status": "PARTIAL_TIME_LIMITED_MIQCP_WITH_INDEPENDENT_AC",
+        "raw_miqcp_objective": 96498.73037121285,
+        "requested_time_limit_seconds": 900.0,
+        "runtime_overrun_flag": true,
+        "runtime_seconds": 971.9989109039307,
+        "solution_count": 8,
+        "solver_reported_gap_percent": 0.7188308255301734,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "solver_status_code": 9,
+        "state_vs_independent_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 1.1157226253999397e-09,
+          "branch_active_flow_rmse_mw": 2.8839466421434646e-10,
+          "branch_reactive_flow_max_abs_error_mvar": 1.7645263028498448e-09,
+          "branch_reactive_flow_rmse_mvar": 4.660319875423728e-10,
+          "voltage_magnitude_max_abs_error_pu": 3.61710661422876e-13,
+          "voltage_magnitude_rmse_pu": 9.155694210987046e-14
+        },
+        "work_units": 98.8454387050887
+      },
+      "method_m": {
+        "certificate_is_global": false,
+        "certificate_status": "PARTIAL_OPEN_INTERVAL",
+        "certified_gap_percent": 0.011673410411359879,
+        "certified_lower_bound": 96487.46567837782,
+        "counts": {
+          "capacitors_connected": 4,
+          "generators_off": 0,
+          "inductors_connected": 1
+        },
+        "independent_original_ac_balance_residual_mva": 6.736904449291141e-12,
+        "independent_original_ac_objective": 96498.7303712158,
+        "independent_original_ac_verified": true,
+        "lineage_misocp_nodes": 2573.0,
+        "lineage_spatial_nodes": 0.0,
+        "lineage_wall_seconds": 9157.933255500015,
+        "method": "NO_PST_METHOD_M_PORTABILITY_EXTENSION_WITH_KOCUK_MISOCP_SELECTOR_MASTER",
+        "visited_configurations": 28
+      }
+    }
+  ],
+  "schema_version": "jabr_nesta_table_v_three_method_comparison_v1",
+  "scope": {
+    "case_table": "Jabr 2025 Table V case scope and order",
+    "comparator": "Jabr 2025 Table III MISOCP-NLP OA",
+    "direct_discrete_cost": 0,
+    "excluded": [
+      "Jabr MILP OA",
+      "Table-V dynamic nonconvex OA",
+      "Table-V static PWL spatial branching"
+    ],
+    "manuscript_modified": false,
+    "methods": [
+      "Jabr 2025 MISOCP-NLP outer approximation reproduction",
+      "no-PST Method-M Kocuk MISOCP selector master",
+      "exact rectangular joint AC-MIQCP"
+    ],
+    "pst_devices_present": false,
+    "same_case_order": true,
+    "same_original_ac_audit_definition": true,
+    "thermal_limit_model": "active_power"
+  },
+  "source_data_validation": {
+    "artifact": {
+      "path": "experiments/jabr_nesta_table_v_author_companion_validation_v1.json",
+      "sha256": "441daf9622a3242fabb870692895232d0b01c4431fa1a858e99bb480de65c42d"
+    },
+    "comparison_method": "cmp byte-for-byte plus SHA-256",
+    "files": {
+      "nesta_case14_ieee_lc": "5b640472b977f8da777647265553642c7acb561866aec3f201d9cf92945edbf6",
+      "nesta_case24_ieee_rts_lc": "baca423a91cbe1cc968ce4945548378c3509987fc15474a27594b8d34d1cdf34",
+      "nesta_case29_edin_lc": "126d43ea8ff7ef99bc8ed9bb7627ff6585827576ce400ac3b3684772bdf38808",
+      "nesta_case30_as_lc": "89666ea58cbe137aaf9ceb946ea599010981d15aa1c7966e2516aae9fd47d03c",
+      "nesta_case30_fsr_lc": "5d429b432ca03e6a6f3f87441831cdb23d5df044cfabe4b5ccdf74dd15f1dd84",
+      "nesta_case30_ieee_lc": "330c2cbaa515e47e0fe49cbee9d6b5f30b0d871a51fcc7802ccd05a4df436780",
+      "nesta_case39_epri_lc": "ad3330e035521655c67665b1a9b66269ea3b550a55ae253c5428ff458393d07a",
+      "nesta_case3_lmbd_lc": "3e9f2144d146bd255d0bfdc66c04332d73016c427e4776ccca2e86f9ff880c21",
+      "nesta_case4_gs_lc": "b34a6894590b89232c141d9ae477427a04c99f2cb47705a7ab579f8e3258e324",
+      "nesta_case5_pjm_lc": "d5b0736dffa4ab08376febb2de1224106d4cea4792ed4a672a1d587452d85a66",
+      "nesta_case6_c_lc": "c1392bcf57d55a9bf5b4472ad0fecbe021791429589fc2c6db68a34f3faed526",
+      "nesta_case6_ww_lc": "58be055fdc6690d58fd5a6ff6e2f15013a21b46f7990a66d6e85c67695f1add2",
+      "nesta_case9_wscc_lc": "a021803040ea5835af93aa9089b78ef9ff04855a0b3606b5a52f38f805167781"
+    },
+    "mutation_boundary": "The downloaded directory was read only. No source file was copied over or substituted into a preregistered run because every in-scope vendored data file was already byte-identical.",
+    "readme": {
+      "source_bytes": 308,
+      "source_sha256": "62d376de6df976722a131fa4dc4706349510b1279cc99ac2a9676d03277d48d3",
+      "status": "PASS_TEXT_IDENTICAL_EXCEPT_VENDORED_TRAILING_NEWLINE",
+      "vendored_bytes": 309,
+      "vendored_sha256": "7282f6711aafbb4ee850a76c522ab31a169de2ac5e6be31842b78360425d2fd2"
+    },
+    "schema_version": "jabr_nesta_table_v_author_companion_validation_v1",
+    "scope_boundary": "Only the 13 companion files in the paper's Table V small-case scope are inputs to this comparison. Larger downloaded companion files were not read by any Method-M or Jabr reproduction runner.",
+    "source_directory_supplied_by_user": "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/case/OAOPF_DATA",
+    "status": "PASS_13_OF_13_TABLE_V_DATA_FILES_BYTE_IDENTICAL",
+    "table_v_scope_file_count": 13,
+    "validated_at_utc": "2026-08-13T00:27:22Z",
+    "vendored_directory": "data/jabr/2024"
+  },
+  "status": "PARTIAL_COMPLETE_SCOPE_WITH_EXPLICIT_OPEN_CERTIFICATES_AND_TIMING_ANOMALIES",
+  "summary": {
+    "case_count": 13,
+    "feasible_cases": 11,
+    "formal_matrix_wall_seconds": 5930.560520666011,
+    "independent_ac_runtime_overrun_cases": [
+      "nesta_case30_ieee",
+      "nesta_case39_epri"
+    ],
+    "matched_global_infeasible_cases": 2,
+    "method_m_global_certificates": 10,
+    "method_m_independent_ac_incumbents": 11,
+    "method_m_strictly_better_than_miqcp_case_keys": [
+      "nesta_case14_ieee",
+      "nesta_case24_ieee_rts"
+    ],
+    "method_m_strictly_better_than_miqcp_cases": 2,
+    "method_m_tighter_certificate_rows": 10,
+    "miqcp_global_certificates": 6,
+    "miqcp_independent_ac_incumbents": 10,
+    "miqcp_missing_incumbent_cases": 1,
+    "miqcp_solver_runtime_overrun_cases": [
+      "nesta_case30_fsr",
+      "nesta_case30_ieee",
+      "nesta_case39_epri"
+    ],
+    "miqcp_strictly_better_than_method_m_cases": 0,
+    "miqcp_tighter_certificate_rows": 1,
+    "same_method_m_miqcp_economic_objective_cases": 8,
+    "sum_reported_independent_ac_runtime_seconds": 2509.7066967487335,
+    "sum_reported_miqcp_runtime_seconds": 7310.288049459457
+  }
+}
