@@ -12,6 +12,9 @@ REGISTRATION = (
     ROOT
     / "experiments/jabr_nesta_case29_root_primal_recovery_v1_preregistration.json"
 )
+FORMAL_RESULT = (
+    ROOT / "results/experiments/jabr_nesta_case29_root_primal_recovery_v1.json"
+)
 
 
 def _load(path: Path, name: str):
@@ -31,6 +34,7 @@ class JabrCase29RootPrimalRecoveryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.runner = _load(RUNNER, "jabr_case29_root_primal_recovery")
         cls.registration = json.loads(REGISTRATION.read_text(encoding="utf-8"))
+        cls.formal = json.loads(FORMAL_RESULT.read_text(encoding="utf-8"))
 
     def test_registration_freezes_post_diagnosis_claim_boundary(self):
         self.assertEqual(
@@ -98,6 +102,56 @@ class JabrCase29RootPrimalRecoveryTests(unittest.TestCase):
         source = RUNNER.read_text(encoding="utf-8")
         self.assertNotIn("results/experiments", source)
         self.assertNotIn("joint_miqcp", source)
+
+    def test_formal_result_closes_complete_method_chain(self):
+        self.assertEqual(
+            self.formal["status"], "PASS_CASE29_COMPLETE_METHOD_M_CHAIN"
+        )
+        self.assertEqual(self.formal["profile"], "formal")
+        self.assertTrue(all(self.formal["checks"].values()))
+        self.assertEqual(
+            self.formal["candidate"]["source"],
+            "deterministic_rank1_continuous_joint_root_rounding",
+        )
+        self.assertEqual(
+            self.formal["joint_misocp"]["initial_selector_tap_used"],
+            self.formal["candidate"]["selector_tap"],
+        )
+
+    def test_formal_bound_only_master_is_paired_with_independent_ac(self):
+        self.assertEqual(
+            self.formal["joint_misocp"]["status"],
+            "PARTIAL_MISOCP_BOUND_ONLY",
+        )
+        self.assertEqual(self.formal["joint_misocp"]["solution_count"], 0)
+        self.assertEqual(
+            self.formal["certificate"]["source"],
+            "certified_joint_misocp_best_bound",
+        )
+        self.assertAlmostEqual(
+            self.formal["certificate"]["global_lower_bound"],
+            self.formal["joint_misocp"]["certified_best_bound"],
+        )
+        self.assertLess(self.formal["certificate"]["relative_gap"], 0.0006)
+        self.assertLessEqual(
+            self.formal["independent_original_ac"][
+                "max_power_balance_residual_mva"
+            ],
+            1e-7,
+        )
+        self.assertLessEqual(
+            self.formal["independent_original_ac"]["max_limit_violation"],
+            1e-7,
+        )
+
+    def test_formal_artifact_provenance_and_markdown_hash(self):
+        self.assertEqual(
+            self.formal["registration"]["sha256"], _sha256(REGISTRATION)
+        )
+        report = FORMAL_RESULT.with_suffix(".md").read_text(encoding="utf-8")
+        self.assertIn(_sha256(FORMAL_RESULT), report)
+        self.assertIn("post-diagnosis repair experiment", report)
+        self.assertIn("0.056046197%", report)
 
 
 if __name__ == "__main__":
