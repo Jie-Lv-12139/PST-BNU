@@ -1,0 +1,164 @@
+{
+  "schema_version": "case118_pst4_13tap_economic_gap_ac_funnel_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC_FUNNEL",
+  "registered_at": "2026-08-24T19:21:03+08:00",
+  "source_commit": "05c2fd959aa6b4f3e35f5d49eff3851e2e49588e",
+  "research_question": "Can a transparent, total-active-load-preserving congestion transfer on the typical case118 network raise the zero-PST versus four-PST original-AC economic difference above five percent before any strict-root or long-M compute is authorized?",
+  "scientific_role": {
+    "training_original_ac_funnel_only": true,
+    "closure_claimed": false,
+    "primary_risk_addressed": "The prior HS4 scenario had a 2.516 percent physical benefit but pure V4 did not recover its economic tap. The new funnel first requires a materially larger physical benefit so that a future two-percent certificate is meaningful.",
+    "controlled_changes": [
+      "PST placement",
+      "uniform active and reactive load scale",
+      "total-preserving active-load spatial redistribution"
+    ],
+    "unchanged": [
+      "line parameters",
+      "generator bounds",
+      "generator costs",
+      "network topology",
+      "PST tap cost",
+      "13-position 2.5-degree tap domain",
+      "pure V4 theory and solver architecture"
+    ]
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "dataset_version": "v23.07",
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "pst_count": 4,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0
+  },
+  "pressure_rule": {
+    "recipient_definition": "Positive-load buses within the registered undirected active-network graph radius of the registered center buses.",
+    "donor_definition": "All remaining positive-load buses.",
+    "active_transfer": "Before uniform scaling, move transfer_share of donor active load to recipients in proportion to their base active load; total active load is preserved.",
+    "reactive_rule": "Reactive loads receive only the registered uniform scale; reactive load is not spatially transferred.",
+    "negative_load_forbidden": true
+  },
+  "candidates": [
+    {
+      "name": "C66R4_s1p18_t0p45",
+      "pressure": {
+        "center_bus_ids": [66],
+        "graph_radius": 4,
+        "uniform_load_scale": 1.18,
+        "transfer_share": 0.45
+      },
+      "pst_branch_indices": [103, 50, 29, 55],
+      "frozen_dc_tap_vector": [6, -1, 6, -5],
+      "training_provenance": "Highest quantized-DC gain among full-rank four-PST combinations from the top 22 one-PST branches; expected DC gain about 8.35 percent."
+    },
+    {
+      "name": "C66R3_s1p18_t0p25",
+      "pressure": {
+        "center_bus_ids": [66],
+        "graph_radius": 3,
+        "uniform_load_scale": 1.18,
+        "transfer_share": 0.25
+      },
+      "pst_branch_indices": [106, 92, 96, 29],
+      "frozen_dc_tap_vector": [4, -6, 6, 6],
+      "training_provenance": "Near-best quantized-DC placement with stronger cycle-projection conditioning; expected DC gain about 7.00 percent."
+    },
+    {
+      "name": "C12_65R2_s1p00_t0p25",
+      "pressure": {
+        "center_bus_ids": [12, 65],
+        "graph_radius": 2,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.25
+      },
+      "pst_branch_indices": [21, 101, 40, 38],
+      "frozen_dc_tap_vector": [4, -6, 6, -6],
+      "training_provenance": "High-cycle-conditioning member of the 7.81-percent quantized-DC plateau around the high-cost generation area."
+    },
+    {
+      "name": "C12R4_s1p00_t0p15",
+      "pressure": {
+        "center_bus_ids": [12],
+        "graph_radius": 4,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.15
+      },
+      "pst_branch_indices": [27, 47, 95, 59],
+      "frozen_dc_tap_vector": [4, -2, -2, 6],
+      "training_provenance": "Mildest registered pressure; expected quantized-DC gain about 6.10 percent."
+    }
+  ],
+  "original_ac": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "workers": 4,
+    "threads_per_worker": 2,
+    "wall_seconds_per_tap": 900.0,
+    "relative_gap_tolerance": 0.02,
+    "solves_per_candidate": [
+      "zero tap from default start",
+      "frozen rounded-DC tap warm-started only from that candidate's zero solve"
+    ],
+    "maximum_original_ac_calls": 8
+  },
+  "gate": {
+    "physical_tolerance": 1e-6,
+    "required_cycle_projection_rank": 4,
+    "minimum_dc_improvement_fraction": 0.05,
+    "minimum_original_ac_improvement_fraction": 0.05,
+    "minimum_far_tap_index": 4,
+    "worker_failures": 0
+  },
+  "selection_rule": {
+    "eligible": "Every gate passes.",
+    "ranking": [
+      "largest original-AC improvement",
+      "largest quantized-DC improvement",
+      "largest cycle-projection minimum singular value",
+      "candidate name"
+    ],
+    "next_step": "Freeze an independent strict factor-only V4 root-alignment run for eligible scenarios. Do not run long M from a screened tap or state."
+  },
+  "decision_rule": {
+    "GO_STRICT_ROOT_ALIGNMENT": "At least one candidate has at least five percent physical original-AC improvement and passes every structural gate.",
+    "PARTIAL_NO_GO": "No candidate passes; do not spend strict-root or long-M compute on this family."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "future_root_or_M_may_receive_selected_load_construction_and_PST_placement": true,
+    "future_root_or_M_may_read_this_result_payload": false,
+    "future_root_or_M_may_receive_screened_tap_objective_bound_cut_or_AC_state": false,
+    "future_root_or_M_may_receive_B1_or_B2_data": false,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "experiments/run_case57_13tap_congestion_training.py",
+      "sha256": "7c385060cf8ce387fb21a2e725d97462cb2d5e0bfeb6b9393810c1985c6650ae"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_economic_gap_ac_funnel.py",
+    "sha256": "c5c1b652ab8abed636352e5826cfc0f49ea021870e3aa654749d0a773ff0fcc9"
+  },
+  "output": "results/experiments/case118_pst4_13tap_economic_gap_ac_funnel_v1.json"
+}

@@ -1,0 +1,50 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "rows": [
+    {
+      "ac_gain": null,
+      "candidate_status": null,
+      "dc_gain": null,
+      "error": "ValueError: ACOPF warm start dimensions do not match the network",
+      "name": "C66R4_s1p18_t0p45",
+      "zero_status": null
+    },
+    {
+      "ac_gain": null,
+      "candidate_status": null,
+      "dc_gain": null,
+      "error": "ValueError: ACOPF warm start dimensions do not match the network",
+      "name": "C66R3_s1p18_t0p25",
+      "zero_status": null
+    },
+    {
+      "ac_gain": 0.0329233951036627,
+      "candidate_status": "TIME_LIMIT_WITH_SOLUTION",
+      "dc_gain": 0.07810826162036301,
+      "error": null,
+      "name": "C12_65R2_s1p00_t0p25",
+      "zero_status": "TIME_LIMIT_WITH_SOLUTION"
+    },
+    {
+      "ac_gain": 0.040013383689015435,
+      "candidate_status": "TIME_LIMIT_WITH_SOLUTION",
+      "dc_gain": 0.06102399369371178,
+      "error": null,
+      "name": "C12R4_s1p00_t0p15",
+      "zero_status": "TIME_LIMIT_WITH_SOLUTION"
+    }
+  ],
+  "selected": null,
+  "status": "PARTIAL_NO_GO"
+}
