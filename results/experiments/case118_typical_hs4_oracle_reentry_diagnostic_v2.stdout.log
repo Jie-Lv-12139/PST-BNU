@@ -1,0 +1,53 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "output": "results/experiments/case118_typical_hs4_oracle_reentry_diagnostic_v2.json",
+  "status": "PARTIAL_NO_NONZERO_AC_REENTRY",
+  "summary": {
+    "best_tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "evaluated_tap_vectors": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        5,
+        6,
+        6,
+        -6
+      ],
+      [
+        6,
+        5,
+        6,
+        -6
+      ]
+    ],
+    "integrated_kocuk_luo_status": "PASS",
+    "lower_bound": 116421.80413944372,
+    "master_iterations": 3,
+    "nonzero_physical_oracle_count": 0,
+    "relative_gap": 0.06689235354205524,
+    "strict_luo_status": "PASS",
+    "termination_reason": "iteration_limit",
+    "upper_bound": 124767.81706952913,
+    "wall_seconds": 14812.228690041986
+  }
+}
