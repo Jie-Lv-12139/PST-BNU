@@ -1,0 +1,50 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "rows": [
+    {
+      "ac_gain": 0.03972886681319026,
+      "bus12_reduction_mw": 50.935962801185795,
+      "candidate_status": "TIME_LIMIT_WITH_SOLUTION",
+      "error": null,
+      "name": "C12R4_t0p1525",
+      "zero_status": "TIME_LIMIT_WITH_SOLUTION"
+    },
+    {
+      "ac_gain": null,
+      "bus12_reduction_mw": null,
+      "candidate_status": null,
+      "error": null,
+      "name": "C12R4_t0p1575",
+      "zero_status": "GUROBI_STATUS_9"
+    },
+    {
+      "ac_gain": null,
+      "bus12_reduction_mw": null,
+      "candidate_status": null,
+      "error": null,
+      "name": "C12R4_t0p1625",
+      "zero_status": "GUROBI_STATUS_9"
+    },
+    {
+      "ac_gain": null,
+      "bus12_reduction_mw": null,
+      "candidate_status": null,
+      "error": null,
+      "name": "C12R4_t0p1675",
+      "zero_status": "GUROBI_STATUS_9"
+    }
+  ],
+  "selected": null,
+  "status": "PARTIAL_NO_GO"
+}

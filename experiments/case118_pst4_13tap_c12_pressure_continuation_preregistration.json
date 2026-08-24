@@ -1,0 +1,163 @@
+{
+  "schema_version": "case118_pst4_13tap_c12_pressure_continuation_preregistration_v1",
+  "status": "FROZEN_BEFORE_C12_CONTINUATION",
+  "registered_at": "2026-08-24T19:55:37+08:00",
+  "source_commit": "b30fc71102ba9c814ec0e53e135f41da14d3787b",
+  "research_question": "Does a narrowly bounded continuation of the already original-AC-feasible C12R4 pressure raise the zero-PST versus four-PST physical economic difference from 4.001 percent to at least five percent before the zero-PST feasibility frontier?",
+  "scientific_role": {
+    "training_continuation_only": true,
+    "closure_claimed": false,
+    "why_this_direction": "At transfer share 0.15, original AC passed at both zero and the far four-PST tap, reduced expensive bus-12 generation by 51.0 MW, and lowered cost by 4.001 percent. This is the only prior funnel direction that was both physical and close to the five-percent gate.",
+    "why_stop_at_0p1675": "The preregistration-time DC continuation remained feasible through 0.1675 and failed at 0.17, so no profile beyond the observed DC zero-PST frontier is admitted.",
+    "unchanged": [
+      "line parameters",
+      "generator bounds",
+      "generator costs",
+      "network topology",
+      "PST placement",
+      "zero direct tap cost",
+      "13-position 2.5-degree tap domain",
+      "pure V4 theory and solver architecture"
+    ]
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "dataset_version": "v23.07",
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "pst_count": 4,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0
+  },
+  "common_physical_construction": {
+    "center_bus_ids": [12],
+    "graph_radius": 4,
+    "uniform_load_scale": 1.0,
+    "recipient_definition": "Positive-load buses within graph radius four of bus 12.",
+    "donor_definition": "All remaining positive-load buses.",
+    "active_transfer": "Move the registered share of donor active load to recipients in proportion to base active load; preserve total active load.",
+    "reactive_rule": "Keep official typical reactive loads unchanged.",
+    "pst_branch_indices": [27, 47, 95, 59]
+  },
+  "candidates": [
+    {
+      "name": "C12R4_t0p1525",
+      "pressure": {
+        "center_bus_ids": [12],
+        "graph_radius": 4,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.1525
+      },
+      "pst_branch_indices": [27, 47, 95, 59],
+      "frozen_dc_tap_vector": [4, -2, -2, 6]
+    },
+    {
+      "name": "C12R4_t0p1575",
+      "pressure": {
+        "center_bus_ids": [12],
+        "graph_radius": 4,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.1575
+      },
+      "pst_branch_indices": [27, 47, 95, 59],
+      "frozen_dc_tap_vector": [3, -1, -2, 6]
+    },
+    {
+      "name": "C12R4_t0p1625",
+      "pressure": {
+        "center_bus_ids": [12],
+        "graph_radius": 4,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.1625
+      },
+      "pst_branch_indices": [27, 47, 95, 59],
+      "frozen_dc_tap_vector": [2, -1, -3, 6]
+    },
+    {
+      "name": "C12R4_t0p1675",
+      "pressure": {
+        "center_bus_ids": [12],
+        "graph_radius": 4,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.1675
+      },
+      "pst_branch_indices": [27, 47, 95, 59],
+      "frozen_dc_tap_vector": [3, -1, -3, 6]
+    }
+  ],
+  "warm_source": {
+    "path": "results/experiments/case118_pst4_13tap_economic_gap_ac_funnel_v1.json",
+    "sha256": "25d9db6c29fe76a9534484ae61ab14c2d08e3a21412340a191b3b6985fac1cf0",
+    "row_name": "C12R4_s1p00_t0p15",
+    "zero_warm_used_only_for_training_zero_solves": true,
+    "candidate_warm_used_only_for_training_candidate_solves": true,
+    "future_root_or_M_may_receive_warm_state": false
+  },
+  "original_ac": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "workers": 4,
+    "threads_per_worker": 2,
+    "wall_seconds_per_tap": 900.0,
+    "relative_gap_tolerance": 0.02,
+    "maximum_original_ac_calls": 8
+  },
+  "gate": {
+    "physical_tolerance": 1e-6,
+    "required_cycle_projection_rank": 4,
+    "minimum_original_ac_improvement_fraction": 0.05,
+    "minimum_expensive_generation_reduction_mw": 40.0,
+    "minimum_far_tap_index": 4,
+    "worker_failures": 0
+  },
+  "selection_rule": {
+    "eligible": "Zero and candidate original AC are physical, economic improvement is at least five percent, bus-12 expensive generation falls by at least 40 MW, and every structural gate passes.",
+    "ranking": [
+      "largest original-AC improvement",
+      "largest bus-12 expensive-generation reduction",
+      "smallest transfer share"
+    ],
+    "next_step": "Freeze an independent strict factor-only V4 root-alignment run; pass only the selected load formula and PST placement."
+  },
+  "decision_rule": {
+    "GO_STRICT_ROOT_ALIGNMENT": "At least one candidate passes every gate.",
+    "PARTIAL_NO_GO": "No candidate passes; stop the C12 pressure direction."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "future_root_or_M_may_receive_selected_load_construction_and_PST_placement": true,
+    "future_root_or_M_may_read_this_result_payload": false,
+    "future_root_or_M_may_receive_screened_tap_objective_bound_cut_or_AC_state": false,
+    "future_root_or_M_may_receive_B1_or_B2_data": false,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_pst4_13tap_economic_gap_ac_funnel.py",
+      "sha256": "c5c1b652ab8abed636352e5826cfc0f49ea021870e3aa654749d0a773ff0fcc9"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "experiments/run_case57_13tap_congestion_training.py",
+      "sha256": "7c385060cf8ce387fb21a2e725d97462cb2d5e0bfeb6b9393810c1985c6650ae"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_c12_pressure_continuation.py",
+    "sha256": "201a2c583f2b8a90da3d7d31a73f8bc903f7451136a5f499fc79f0fa340dba86"
+  },
+  "output": "results/experiments/case118_pst4_13tap_c12_pressure_continuation_v1.json"
+}
