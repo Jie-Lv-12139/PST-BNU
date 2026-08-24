@@ -1,0 +1,86 @@
+{
+  "schema_version": "case118_pst4_13tap_a2_root_ac_gate_preregistration_v1",
+  "status": "FROZEN_BEFORE_A2_ROOT_AC_GATE",
+  "registered_at": "2026-08-24T21:15:22+08:00",
+  "source_commit": "e0dcc99b67c67f3634f1c6f7a227eb43ca35e78f",
+  "research_question": "Is the unique boundary placement A2, whose strict pure-V4 root first tap improves the matched DC objective by 2.351 percent, original-AC physical and economically improving?",
+  "scientific_role": {
+    "single_boundary_training_gate_only": true,
+    "closure_claimed": false,
+    "why_one_candidate_only": "A2 was the only one of ten preregistered placements with both a strict root and a positive top-three root-ranked DC improvement above two percent. Its root-to-training-zero gap was 10.456 percent, only 0.456 percentage points above the atlas shortlist gate; all other near-tight roots had DC-infeasible ranked taps.",
+    "stop_rule": "If this root-first tap is not physical or does not improve original-AC cost by at least one percent, stop both C12 case118 pressure families."
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "dataset_version": "v23.07",
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "pst_count": 4,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0
+  },
+  "scenario": {
+    "name": "A2_C12_65R2_root_AC_gate",
+    "pressure": {
+      "center_bus_ids": [12, 65],
+      "graph_radius": 2,
+      "uniform_load_scale": 1.0,
+      "transfer_share": 0.25
+    },
+    "pst_branch_indices": [47, 35, 101, 40]
+  },
+  "root_ranked_tap_vector": [-6, 2, -6, 6],
+  "atlas_source": {
+    "path": "results/experiments/case118_pst4_13tap_placement_root_direction_atlas_v1.json",
+    "sha256": "c5cbd364244050fff82cffa15a2abb11992c0d5d03c4125ae8cf6dc571f07cf7",
+    "row_name": "A2_b47_35_101_40",
+    "required_strict_root": true,
+    "required_root_rank": 1,
+    "registered_root_floor_value": 95240.17579138443,
+    "registered_root_to_training_zero_gap_fraction": 0.1045590088976474,
+    "registered_root_rank_dc_improvement_fraction": 0.02350778528651572
+  },
+  "training_zero_source": {
+    "path": "results/experiments/case118_pst4_13tap_economic_gap_ac_funnel_v1.json",
+    "sha256": "25d9db6c29fe76a9534484ae61ab14c2d08e3a21412340a191b3b6985fac1cf0",
+    "row_name": "C12_65R2_s1p00_t0p25",
+    "used_only_as_matched_training_zero_objective_and_AC_warm_start": true,
+    "future_formal_M_may_receive_source": false
+  },
+  "original_ac": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "wall_seconds": 1200.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 8,
+    "maximum_original_ac_calls": 1
+  },
+  "gate": {
+    "physical_tolerance": 1e-6,
+    "minimum_improvement_fraction": 0.01
+  },
+  "decision_rule": {
+    "GO_FREEZE_PURE_V4_M": "The strict root-first tap is original-AC physical and improves the matched zero cost by at least one percent.",
+    "PARTIAL_NO_GO": "The tap fails either condition; stop this case118 pressure family and do not run long M."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "future_formal_M_may_receive_selected_load_construction_and_PST_placement": true,
+    "future_formal_M_may_read_this_result_payload": false,
+    "future_formal_M_may_receive_screened_tap_objective_bound_cut_or_AC_state": false,
+    "future_formal_M_may_receive_B1_or_B2_data": false,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {"path": "experiments/run_case118_pst4_13tap_economic_gap_ac_funnel.py", "sha256": "c5c1b652ab8abed636352e5826cfc0f49ea021870e3aa654749d0a773ff0fcc9"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "data/pglib/v23.07/pglib_opf_case118_ieee.m", "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"}
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_a2_root_ac_gate.py",
+    "sha256": "54a243f0531e06a63f5a8605353b4038655998691977a16997d80c47135eaef5"
+  },
+  "output": "results/experiments/case118_pst4_13tap_a2_root_ac_gate_v1.json"
+}

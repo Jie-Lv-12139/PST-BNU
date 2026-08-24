@@ -1,0 +1,126 @@
+{
+  "case": {
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "dataset_version": "v23.07",
+    "direct_tap_cost": 0.0,
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "pst_count": 4,
+    "tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "tap_step_degrees": 2.5
+  },
+  "checks": {
+    "cartesian_domain_not_materialized": true,
+    "root_rank_economic_alignment": false,
+    "root_rank_original_ac_physical": false,
+    "root_rank_was_first": true,
+    "root_was_strict": true,
+    "zero_direct_tap_cost": true
+  },
+  "claim_status": "TRAINING_ROOT_AC_GATE_ONLY_NOT_CLOSURE",
+  "information_firewall": {
+    "cartesian_domain_materialized": false,
+    "future_formal_M_may_read_this_result_payload": false,
+    "future_formal_M_may_receive_B1_or_B2_data": false,
+    "future_formal_M_may_receive_screened_tap_objective_bound_cut_or_AC_state": false,
+    "future_formal_M_may_receive_selected_load_construction_and_PST_placement": true,
+    "training_only": true
+  },
+  "maximum_active_load_multiplier": 1.8710359408033828,
+  "minimum_active_load_multiplier": 0.75,
+  "original_ac_improvement_fraction": null,
+  "preregistration": "experiments/case118_pst4_13tap_a2_root_ac_gate_preregistration.json",
+  "preregistration_sha256": "172fba954b724474ccbbd4422283d9ed2288a496a4fa3cfb9844ccdaeae0e951",
+  "recipient_bus_ids": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    49,
+    62,
+    66,
+    67,
+    116,
+    117
+  ],
+  "result": {
+    "branch_from_mva": [],
+    "branch_to_mva": [],
+    "lower_bound": 89316.29473182186,
+    "max_limit_violation": null,
+    "max_power_balance_residual_mva": null,
+    "objective": null,
+    "pg_mw": [],
+    "qg_mvar": [],
+    "relative_gap": null,
+    "runtime_seconds": 2023.765625,
+    "solver_status_code": 9,
+    "status": "GUROBI_STATUS_9",
+    "tap_vector": [
+      -6,
+      2,
+      -6,
+      6
+    ],
+    "va_deg": [],
+    "vm": []
+  },
+  "root_floor_value": 95240.17579138443,
+  "root_ranked_tap_vector": [
+    -6,
+    2,
+    -6,
+    6
+  ],
+  "root_to_training_zero_gap_fraction": 0.1045590088976474,
+  "scenario": {
+    "name": "A2_C12_65R2_root_AC_gate",
+    "pressure": {
+      "center_bus_ids": [
+        12,
+        65
+      ],
+      "graph_radius": 2,
+      "transfer_share": 0.25,
+      "uniform_load_scale": 1.0
+    },
+    "pst_branch_indices": [
+      47,
+      35,
+      101,
+      40
+    ]
+  },
+  "schema_version": "case118_pst4_13tap_a2_root_ac_gate_v1",
+  "status": "PARTIAL_NO_GO",
+  "training_zero_objective": 106361.1971506206,
+  "wall_seconds": 1081.9825366250006
+}
