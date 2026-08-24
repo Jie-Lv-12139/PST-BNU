@@ -1,0 +1,85 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "checks": {
+    "at_least_one_root_rank_original_ac_physical": false,
+    "candidate_worker_failures_zero": true,
+    "cartesian_domain_not_materialized": true,
+    "root_rank_economic_alignment": false,
+    "root_to_zero_gap_within_gate": false,
+    "strict_root_pass": true,
+    "zero_direct_tap_cost": true,
+    "zero_original_ac_physical": true
+  },
+  "ranked_taps": [
+    [
+      6,
+      -6,
+      6,
+      -6
+    ],
+    [
+      6,
+      -6,
+      6,
+      6
+    ],
+    [
+      5,
+      -6,
+      6,
+      -6
+    ]
+  ],
+  "root_floor": 95184.50408001679,
+  "root_to_zero_gap": 0.10251673630170592,
+  "rows": [
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        6,
+        -6,
+        6,
+        -6
+      ]
+    },
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        6,
+        -6,
+        6,
+        6
+      ]
+    },
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        5,
+        -6,
+        6,
+        -6
+      ]
+    }
+  ],
+  "status": "PARTIAL_NO_GO"
+}
