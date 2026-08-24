@@ -1,0 +1,196 @@
+{
+  "schema_version": "case118_pst4_13tap_placement_root_direction_atlas_preregistration_v1",
+  "status": "FROZEN_BEFORE_ROOT_DIRECTION_ATLAS",
+  "registered_at": "2026-08-24T21:05:02+08:00",
+  "source_commit": "59fd7b98546d4d0504aa43485ee0e3a688756933",
+  "research_question": "Within the two case118 load pressures already shown original-AC feasible with 3.29-4.00 percent four-PST savings, is there a full-rank four-PST placement whose strict pure-V4 root ranks an economically useful and original-AC-physical tap before any long-M run?",
+  "scientific_role": {
+    "training_placement_atlas_only": true,
+    "closure_claimed": false,
+    "primary_failure_repaired": "The first C12R4 placement had a strict root but all first three V4 master taps were original-AC unrecoverable and its root-to-zero gap was 10.25 percent.",
+    "controlled_change": "Only PST placement changes within each frozen load pressure.",
+    "unchanged": [
+      "line parameters",
+      "generator bounds",
+      "generator costs",
+      "network topology",
+      "load pressure within each family",
+      "zero direct tap cost",
+      "13-position 2.5-degree tap domain",
+      "pure order-1 V4 root and solver architecture"
+    ]
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "dataset_version": "v23.07",
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "pst_count": 4,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0
+  },
+  "families": {
+    "C12R4": {
+      "pressure": {
+        "center_bus_ids": [12],
+        "graph_radius": 4,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.15
+      },
+      "prior_zero_original_ac_physical": true,
+      "prior_best_original_ac_improvement_fraction": 0.040013383689015435
+    },
+    "C12_65R2": {
+      "pressure": {
+        "center_bus_ids": [12, 65],
+        "graph_radius": 2,
+        "uniform_load_scale": 1.0,
+        "transfer_share": 0.25
+      },
+      "prior_zero_original_ac_physical": true,
+      "prior_best_original_ac_improvement_fraction": 0.0329233951036627
+    }
+  },
+  "candidates": [
+    {
+      "name": "R2_b24_47_95_58",
+      "family": "C12R4",
+      "pressure": {"center_bus_ids": [12], "graph_radius": 4, "uniform_load_scale": 1.0, "transfer_share": 0.15},
+      "pst_branch_indices": [24, 47, 95, 58],
+      "frozen_dc_tap_vector": [4, -2, -2, 6]
+    },
+    {
+      "name": "R3_b28_47_95_60",
+      "family": "C12R4",
+      "pressure": {"center_bus_ids": [12], "graph_radius": 4, "uniform_load_scale": 1.0, "transfer_share": 0.15},
+      "pst_branch_indices": [28, 47, 95, 60],
+      "frozen_dc_tap_vector": [4, -2, -2, 6]
+    },
+    {
+      "name": "R4_b27_43_95_60",
+      "family": "C12R4",
+      "pressure": {"center_bus_ids": [12], "graph_radius": 4, "uniform_load_scale": 1.0, "transfer_share": 0.15},
+      "pst_branch_indices": [27, 43, 95, 60],
+      "frozen_dc_tap_vector": [4, -2, -2, 6]
+    },
+    {
+      "name": "R5_b27_95_58_15",
+      "family": "C12R4",
+      "pressure": {"center_bus_ids": [12], "graph_radius": 4, "uniform_load_scale": 1.0, "transfer_share": 0.15},
+      "pst_branch_indices": [27, 95, 58, 15],
+      "frozen_dc_tap_vector": [6, -2, 6, 0]
+    },
+    {
+      "name": "R6_b26_95_60_15",
+      "family": "C12R4",
+      "pressure": {"center_bus_ids": [12], "graph_radius": 4, "uniform_load_scale": 1.0, "transfer_share": 0.15},
+      "pst_branch_indices": [26, 95, 60, 15],
+      "frozen_dc_tap_vector": [6, -2, 6, 0]
+    },
+    {
+      "name": "A1_b43_44_101_40",
+      "family": "C12_65R2",
+      "pressure": {"center_bus_ids": [12, 65], "graph_radius": 2, "uniform_load_scale": 1.0, "transfer_share": 0.25},
+      "pst_branch_indices": [43, 44, 101, 40],
+      "frozen_dc_tap_vector": [6, 6, -6, 6]
+    },
+    {
+      "name": "A2_b47_35_101_40",
+      "family": "C12_65R2",
+      "pressure": {"center_bus_ids": [12, 65], "graph_radius": 2, "uniform_load_scale": 1.0, "transfer_share": 0.25},
+      "pst_branch_indices": [47, 35, 101, 40],
+      "frozen_dc_tap_vector": [6, -2, -6, 6]
+    },
+    {
+      "name": "A3_b19_26_101_40",
+      "family": "C12_65R2",
+      "pressure": {"center_bus_ids": [12, 65], "graph_radius": 2, "uniform_load_scale": 1.0, "transfer_share": 0.25},
+      "pst_branch_indices": [19, 26, 101, 40],
+      "frozen_dc_tap_vector": [4, -6, -6, 6]
+    },
+    {
+      "name": "A4_b53_21_101_178",
+      "family": "C12_65R2",
+      "pressure": {"center_bus_ids": [12, 65], "graph_radius": 2, "uniform_load_scale": 1.0, "transfer_share": 0.25},
+      "pst_branch_indices": [53, 21, 101, 178],
+      "frozen_dc_tap_vector": [2, 4, -6, 6]
+    },
+    {
+      "name": "A5_b53_47_101_16",
+      "family": "C12_65R2",
+      "pressure": {"center_bus_ids": [12, 65], "graph_radius": 2, "uniform_load_scale": 1.0, "transfer_share": 0.25},
+      "pst_branch_indices": [53, 47, 101, 16],
+      "frozen_dc_tap_vector": [2, 6, -6, 2]
+    }
+  ],
+  "root": {
+    "solver": "CLARABEL",
+    "path": "PURE_V4_FACTORIZED_PERSPECTIVE",
+    "workers": 4,
+    "core_weight": 0.5,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": 1e-7,
+    "ranked_tap_count": 3
+  },
+  "shortlist_gate": {
+    "maximum_root_to_training_zero_gap_fraction": 0.10,
+    "minimum_ranked_dc_improvement_fraction": 0.02,
+    "maximum_original_ac_shortlist_count": 4
+  },
+  "training_zero_source": {
+    "path": "results/experiments/case118_pst4_13tap_economic_gap_ac_funnel_v1.json",
+    "sha256": "25d9db6c29fe76a9534484ae61ab14c2d08e3a21412340a191b3b6985fac1cf0",
+    "row_by_family": {
+      "C12R4": "C12R4_s1p00_t0p15",
+      "C12_65R2": "C12_65R2_s1p00_t0p25"
+    },
+    "used_only_to_rank_training_root_directions_and_supply_training_AC_warm_starts": true,
+    "future_formal_M_may_read_or_receive_source": false
+  },
+  "original_ac": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "workers": 4,
+    "threads_per_worker": 2,
+    "wall_seconds_per_tap": 600.0,
+    "relative_gap_tolerance": 0.02,
+    "maximum_original_ac_calls": 4
+  },
+  "final_gate": {
+    "physical_tolerance": 1e-6,
+    "minimum_root_rank_improvement_fraction": 0.01,
+    "worker_failures": 0
+  },
+  "decision_rule": {
+    "GO_FREEZE_PURE_V4_M": "At least one placement has a strict sufficiently tight root and a top-three root-ranked tap that is original-AC physical and improves cost by at least one percent.",
+    "PARTIAL_NO_GO": "No placement passes; stop these two case118 pressure families rather than run another long M."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "future_formal_M_may_receive_selected_load_construction_and_PST_placement": true,
+    "future_formal_M_may_read_this_result_payload": false,
+    "future_formal_M_may_receive_screened_tap_objective_bound_cut_or_AC_state": false,
+    "future_formal_M_may_receive_B1_or_B2_data": false,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {"path": "experiments/run_case118_pst4_13tap_economic_gap_ac_funnel.py", "sha256": "c5c1b652ab8abed636352e5826cfc0f49ea021870e3aa654749d0a773ff0fcc9"},
+    {"path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py", "sha256": "1d35222d6c4a080479422e29f1f2fb7d4f8e1dc861f68078ac224e1346dd0285"},
+    {"path": "experiments/case14_dc_congestion_support.py", "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"},
+    {"path": "src/pst_decomp/matpower_kocuk.py", "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "data/pglib/v23.07/pglib_opf_case118_ieee.m", "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"}
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_placement_root_direction_atlas.py",
+    "sha256": "ee7415876bfe168c7f914fb5681a62a51187f1b053598cb4a9982f0d6e2996eb"
+  },
+  "output": "results/experiments/case118_pst4_13tap_placement_root_direction_atlas_v1.json"
+}

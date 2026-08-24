@@ -1,0 +1,806 @@
+{
+  "ac_rows": [],
+  "case": {
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "dataset_version": "v23.07",
+    "direct_tap_cost": 0.0,
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "pst_count": 4,
+    "tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "tap_step_degrees": 2.5
+  },
+  "checks": {
+    "at_least_one_root_direction_original_ac_aligned": false,
+    "cartesian_domain_not_materialized": true,
+    "root_worker_failures_zero": false,
+    "zero_direct_tap_cost": true
+  },
+  "claim_status": "TRAINING_PLACEMENT_ATLAS_ONLY_NOT_CLOSURE",
+  "information_firewall": {
+    "cartesian_domain_materialized": false,
+    "future_formal_M_may_read_this_result_payload": false,
+    "future_formal_M_may_receive_B1_or_B2_data": false,
+    "future_formal_M_may_receive_screened_tap_objective_bound_cut_or_AC_state": false,
+    "future_formal_M_may_receive_selected_load_construction_and_PST_placement": true,
+    "training_only": true
+  },
+  "preregistration": "experiments/case118_pst4_13tap_placement_root_direction_atlas_preregistration.json",
+  "preregistration_sha256": "d1071061caac3f24919f627e2ee7f9114e9e7fe1a4384e5727e0134e8e8bd6fc",
+  "root_rows": [
+    {
+      "best_ranked_dc_row": null,
+      "family": "C12R4",
+      "frozen_dc_tap_vector": [
+        4,
+        -2,
+        -2,
+        6
+      ],
+      "name": "R2_b24_47_95_58",
+      "pressure": {
+        "center_bus_ids": [
+          12
+        ],
+        "graph_radius": 4,
+        "transfer_share": 0.15,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        24,
+        47,
+        95,
+        58
+      ],
+      "ranked_rows": [],
+      "root_to_training_zero_gap_fraction": null,
+      "strict_root_pass": false,
+      "wall_seconds": 156.53005829203175,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+    },
+    {
+      "anchor_count": 53,
+      "best_ranked_dc_row": null,
+      "cut_count": 53,
+      "family": "C12R4",
+      "frozen_dc_improvement_fraction": 0.06102399369371178,
+      "frozen_dc_objective": 93446.35285778934,
+      "frozen_dc_tap_vector": [
+        4,
+        -2,
+        -2,
+        6
+      ],
+      "max_anchor_dual_dominance_relative": -1.0005769592246358e-08,
+      "maximum_active_load_multiplier": 1.56015625,
+      "minimum_active_load_multiplier": 0.85,
+      "name": "R3_b28_47_95_60",
+      "pressure": {
+        "center_bus_ids": [
+          12
+        ],
+        "graph_radius": 4,
+        "transfer_share": 0.15,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        28,
+        47,
+        95,
+        60
+      ],
+      "ranked_rows": [
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 1,
+          "tap_vector": [
+            6,
+            -6,
+            6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 2,
+          "tap_vector": [
+            6,
+            -6,
+            6,
+            5
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "SOLVER_FAILURE",
+          "rank": 3,
+          "tap_vector": [
+            6,
+            -6,
+            6,
+            -6
+          ]
+        }
+      ],
+      "recipient_bus_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        29,
+        31,
+        32,
+        33,
+        34,
+        113,
+        117
+      ],
+      "root_floor_value": 95422.58986237219,
+      "root_status": "SOLVER_WARNING",
+      "root_to_training_zero_gap_fraction": 0.10027185403800411,
+      "strict_root_pass": true,
+      "wall_seconds": 216.42982787499204,
+      "worker_error": null,
+      "zero_dc_objective": 99519.42566177534
+    },
+    {
+      "anchor_count": 53,
+      "best_ranked_dc_row": null,
+      "cut_count": 53,
+      "family": "C12R4",
+      "frozen_dc_improvement_fraction": 0.06102399369371091,
+      "frozen_dc_objective": 93446.35285778943,
+      "frozen_dc_tap_vector": [
+        4,
+        -2,
+        -2,
+        6
+      ],
+      "max_anchor_dual_dominance_relative": -1.0005624645992587e-08,
+      "maximum_active_load_multiplier": 1.56015625,
+      "minimum_active_load_multiplier": 0.85,
+      "name": "R4_b27_43_95_60",
+      "pressure": {
+        "center_bus_ids": [
+          12
+        ],
+        "graph_radius": 4,
+        "transfer_share": 0.15,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        27,
+        43,
+        95,
+        60
+      ],
+      "ranked_rows": [
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 1,
+          "tap_vector": [
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 2,
+          "tap_vector": [
+            6,
+            -6,
+            6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 3,
+          "tap_vector": [
+            6,
+            6,
+            6,
+            5
+          ]
+        }
+      ],
+      "recipient_bus_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        29,
+        31,
+        32,
+        33,
+        34,
+        113,
+        117
+      ],
+      "root_floor_value": 94941.34716857482,
+      "root_status": "SOLVER_WARNING",
+      "root_to_training_zero_gap_fraction": 0.10480943363286269,
+      "strict_root_pass": true,
+      "wall_seconds": 208.52104891603813,
+      "worker_error": null,
+      "zero_dc_objective": 99519.42566177534
+    },
+    {
+      "best_ranked_dc_row": null,
+      "family": "C12R4",
+      "frozen_dc_tap_vector": [
+        6,
+        -2,
+        6,
+        0
+      ],
+      "name": "R5_b27_95_58_15",
+      "pressure": {
+        "center_bus_ids": [
+          12
+        ],
+        "graph_radius": 4,
+        "transfer_share": 0.15,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        27,
+        95,
+        58,
+        15
+      ],
+      "ranked_rows": [],
+      "root_to_training_zero_gap_fraction": null,
+      "strict_root_pass": false,
+      "wall_seconds": 89.03821804199833,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+    },
+    {
+      "anchor_count": 53,
+      "best_ranked_dc_row": null,
+      "cut_count": 53,
+      "family": "C12R4",
+      "frozen_dc_improvement_fraction": 0.061007889636640486,
+      "frozen_dc_objective": 93447.9555242999,
+      "frozen_dc_tap_vector": [
+        6,
+        -2,
+        6,
+        0
+      ],
+      "max_anchor_dual_dominance_relative": -1.0005033548562416e-08,
+      "maximum_active_load_multiplier": 1.56015625,
+      "minimum_active_load_multiplier": 0.85,
+      "name": "R6_b26_95_60_15",
+      "pressure": {
+        "center_bus_ids": [
+          12
+        ],
+        "graph_radius": 4,
+        "transfer_share": 0.15,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        26,
+        95,
+        60,
+        15
+      ],
+      "ranked_rows": [
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 1,
+          "tap_vector": [
+            6,
+            6,
+            6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 2,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 3,
+          "tap_vector": [
+            6,
+            6,
+            5,
+            6
+          ]
+        }
+      ],
+      "recipient_bus_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        29,
+        31,
+        32,
+        33,
+        34,
+        113,
+        117
+      ],
+      "root_floor_value": 93653.2401755458,
+      "root_status": "SOLVER_WARNING",
+      "root_to_training_zero_gap_fraction": 0.1169548398549138,
+      "strict_root_pass": true,
+      "wall_seconds": 241.89488695800537,
+      "worker_error": null,
+      "zero_dc_objective": 99519.42566177534
+    },
+    {
+      "anchor_count": 53,
+      "best_ranked_dc_row": null,
+      "cut_count": 53,
+      "family": "C12_65R2",
+      "frozen_dc_improvement_fraction": 0.07812705105689248,
+      "frozen_dc_objective": 93201.23205679451,
+      "frozen_dc_tap_vector": [
+        6,
+        6,
+        -6,
+        6
+      ],
+      "max_anchor_dual_dominance_relative": -1.0006199990937407e-08,
+      "maximum_active_load_multiplier": 1.8710359408033828,
+      "minimum_active_load_multiplier": 0.75,
+      "name": "A1_b43_44_101_40",
+      "pressure": {
+        "center_bus_ids": [
+          12,
+          65
+        ],
+        "graph_radius": 2,
+        "transfer_share": 0.25,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        43,
+        44,
+        101,
+        40
+      ],
+      "ranked_rows": [
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 1,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            -6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 2,
+          "tap_vector": [
+            6,
+            6,
+            -5,
+            -6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "INFEASIBLE",
+          "rank": 3,
+          "tap_vector": [
+            6,
+            6,
+            -4,
+            -6
+          ]
+        }
+      ],
+      "recipient_bus_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        49,
+        62,
+        66,
+        67,
+        116,
+        117
+      ],
+      "root_floor_value": 94070.60245262166,
+      "root_status": "SOLVER_WARNING",
+      "root_to_training_zero_gap_fraction": 0.11555524972696515,
+      "strict_root_pass": true,
+      "wall_seconds": 236.4812141250004,
+      "worker_error": null,
+      "zero_dc_objective": 101099.8664877261
+    },
+    {
+      "anchor_count": 53,
+      "best_ranked_dc_row": {
+        "dc_improvement_fraction": 0.02350778528651572,
+        "dc_objective": 98723.23253383723,
+        "dc_status": "OPTIMAL",
+        "rank": 1,
+        "tap_vector": [
+          -6,
+          2,
+          -6,
+          6
+        ]
+      },
+      "cut_count": 53,
+      "family": "C12_65R2",
+      "frozen_dc_improvement_fraction": 0.0781152037180977,
+      "frozen_dc_objective": 93202.4298211649,
+      "frozen_dc_tap_vector": [
+        6,
+        -2,
+        -6,
+        6
+      ],
+      "max_anchor_dual_dominance_relative": -1.0005582574090926e-08,
+      "maximum_active_load_multiplier": 1.8710359408033828,
+      "minimum_active_load_multiplier": 0.75,
+      "name": "A2_b47_35_101_40",
+      "pressure": {
+        "center_bus_ids": [
+          12,
+          65
+        ],
+        "graph_radius": 2,
+        "transfer_share": 0.25,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        47,
+        35,
+        101,
+        40
+      ],
+      "ranked_rows": [
+        {
+          "dc_improvement_fraction": 0.02350778528651572,
+          "dc_objective": 98723.23253383723,
+          "dc_status": "OPTIMAL",
+          "rank": 1,
+          "tap_vector": [
+            -6,
+            2,
+            -6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": -0.0014285843714701887,
+          "dc_objective": 101244.29617694819,
+          "dc_status": "OPTIMAL",
+          "rank": 2,
+          "tap_vector": [
+            -6,
+            3,
+            -6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": null,
+          "dc_objective": null,
+          "dc_status": "SOLVER_FAILURE",
+          "rank": 3,
+          "tap_vector": [
+            -6,
+            -4,
+            -6,
+            6
+          ]
+        }
+      ],
+      "recipient_bus_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        49,
+        62,
+        66,
+        67,
+        116,
+        117
+      ],
+      "root_floor_value": 95240.17579138443,
+      "root_status": "SOLVER_WARNING",
+      "root_to_training_zero_gap_fraction": 0.1045590088976474,
+      "strict_root_pass": true,
+      "wall_seconds": 230.82897954201326,
+      "worker_error": null,
+      "zero_dc_objective": 101099.8664877261
+    },
+    {
+      "anchor_count": 53,
+      "best_ranked_dc_row": {
+        "dc_improvement_fraction": 0.023102942260591407,
+        "dc_objective": 98764.16210970667,
+        "dc_status": "OPTIMAL",
+        "rank": 1,
+        "tap_vector": [
+          -6,
+          6,
+          -6,
+          6
+        ]
+      },
+      "cut_count": 53,
+      "family": "C12_65R2",
+      "frozen_dc_improvement_fraction": 0.0781075222390062,
+      "frozen_dc_objective": 93203.20641767548,
+      "frozen_dc_tap_vector": [
+        4,
+        -6,
+        -6,
+        6
+      ],
+      "max_anchor_dual_dominance_relative": -1.0003327975804155e-08,
+      "maximum_active_load_multiplier": 1.8710359408033828,
+      "minimum_active_load_multiplier": 0.75,
+      "name": "A3_b19_26_101_40",
+      "pressure": {
+        "center_bus_ids": [
+          12,
+          65
+        ],
+        "graph_radius": 2,
+        "transfer_share": 0.25,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        19,
+        26,
+        101,
+        40
+      ],
+      "ranked_rows": [
+        {
+          "dc_improvement_fraction": 0.023102942260591407,
+          "dc_objective": 98764.16210970667,
+          "dc_status": "OPTIMAL",
+          "rank": 1,
+          "tap_vector": [
+            -6,
+            6,
+            -6,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": 0.01807056134696101,
+          "dc_objective": 99272.93514819008,
+          "dc_status": "OPTIMAL",
+          "rank": 2,
+          "tap_vector": [
+            -6,
+            6,
+            -5,
+            6
+          ]
+        },
+        {
+          "dc_improvement_fraction": 0.012731433302912477,
+          "dc_objective": 99812.72028060426,
+          "dc_status": "OPTIMAL",
+          "rank": 3,
+          "tap_vector": [
+            -6,
+            6,
+            -4,
+            6
+          ]
+        }
+      ],
+      "recipient_bus_ids": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        49,
+        62,
+        66,
+        67,
+        116,
+        117
+      ],
+      "root_floor_value": 93431.98271814444,
+      "root_status": "SOLVER_WARNING",
+      "root_to_training_zero_gap_fraction": 0.12155950458292412,
+      "strict_root_pass": true,
+      "wall_seconds": 230.47915633302182,
+      "worker_error": null,
+      "zero_dc_objective": 101099.8664877261
+    },
+    {
+      "best_ranked_dc_row": null,
+      "family": "C12_65R2",
+      "frozen_dc_tap_vector": [
+        2,
+        4,
+        -6,
+        6
+      ],
+      "name": "A4_b53_21_101_178",
+      "pressure": {
+        "center_bus_ids": [
+          12,
+          65
+        ],
+        "graph_radius": 2,
+        "transfer_share": 0.25,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        53,
+        21,
+        101,
+        178
+      ],
+      "ranked_rows": [],
+      "root_to_training_zero_gap_fraction": null,
+      "strict_root_pass": false,
+      "wall_seconds": 72.65596112498315,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+    },
+    {
+      "best_ranked_dc_row": null,
+      "family": "C12_65R2",
+      "frozen_dc_tap_vector": [
+        2,
+        6,
+        -6,
+        2
+      ],
+      "name": "A5_b53_47_101_16",
+      "pressure": {
+        "center_bus_ids": [
+          12,
+          65
+        ],
+        "graph_radius": 2,
+        "transfer_share": 0.25,
+        "uniform_load_scale": 1.0
+      },
+      "pst_branch_indices": [
+        53,
+        47,
+        101,
+        16
+      ],
+      "ranked_rows": [],
+      "root_to_training_zero_gap_fraction": null,
+      "strict_root_pass": false,
+      "wall_seconds": 39.81941945903236,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+    }
+  ],
+  "schema_version": "case118_pst4_13tap_placement_root_direction_atlas_v1",
+  "selected_for_independent_formal_M": null,
+  "shortlisted_names": [],
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 447.6243681249907
+}

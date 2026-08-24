@@ -1,0 +1,78 @@
+{
+  "ac": [],
+  "roots": [
+    {
+      "best_ranked_dc": null,
+      "error": "PerspectiveSolverFailure: perspective SOCP solver failed",
+      "gap": null,
+      "name": "R2_b24_47_95_58",
+      "strict": false
+    },
+    {
+      "best_ranked_dc": null,
+      "error": null,
+      "gap": 0.10027185403800411,
+      "name": "R3_b28_47_95_60",
+      "strict": true
+    },
+    {
+      "best_ranked_dc": null,
+      "error": null,
+      "gap": 0.10480943363286269,
+      "name": "R4_b27_43_95_60",
+      "strict": true
+    },
+    {
+      "best_ranked_dc": null,
+      "error": "PerspectiveSolverFailure: perspective SOCP solver failed",
+      "gap": null,
+      "name": "R5_b27_95_58_15",
+      "strict": false
+    },
+    {
+      "best_ranked_dc": null,
+      "error": null,
+      "gap": 0.1169548398549138,
+      "name": "R6_b26_95_60_15",
+      "strict": true
+    },
+    {
+      "best_ranked_dc": null,
+      "error": null,
+      "gap": 0.11555524972696515,
+      "name": "A1_b43_44_101_40",
+      "strict": true
+    },
+    {
+      "best_ranked_dc": 0.02350778528651572,
+      "error": null,
+      "gap": 0.1045590088976474,
+      "name": "A2_b47_35_101_40",
+      "strict": true
+    },
+    {
+      "best_ranked_dc": 0.023102942260591407,
+      "error": null,
+      "gap": 0.12155950458292412,
+      "name": "A3_b19_26_101_40",
+      "strict": true
+    },
+    {
+      "best_ranked_dc": null,
+      "error": "PerspectiveSolverFailure: perspective SOCP solver failed",
+      "gap": null,
+      "name": "A4_b53_21_101_178",
+      "strict": false
+    },
+    {
+      "best_ranked_dc": null,
+      "error": "PerspectiveSolverFailure: perspective SOCP solver failed",
+      "gap": null,
+      "name": "A5_b53_47_101_16",
+      "strict": false
+    }
+  ],
+  "selected": null,
+  "shortlist": [],
+  "status": "PARTIAL_NO_GO"
+}
