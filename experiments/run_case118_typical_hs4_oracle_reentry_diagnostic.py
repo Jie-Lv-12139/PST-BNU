@@ -17,13 +17,13 @@ from run_case118_typical_pst4_13tap_hs4_v4_closure import _formal_study
 PREREGISTRATION = (
     ROOT
     / "experiments"
-    / "case118_typical_hs4_oracle_reentry_diagnostic_preregistration.json"
+    / "case118_typical_hs4_oracle_reentry_diagnostic_retry_preregistration.json"
 )
 OUTPUT = (
     ROOT
     / "results"
     / "experiments"
-    / "case118_typical_hs4_oracle_reentry_diagnostic_v1.json"
+    / "case118_typical_hs4_oracle_reentry_diagnostic_v2.json"
 )
 
 
@@ -47,6 +47,16 @@ def _load_registration() -> tuple[dict[str, object], str]:
 
 def _finite_or_none(value: float) -> float | None:
     return float(value) if math.isfinite(float(value)) else None
+
+
+def _json_safe(value):
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
 
 
 def main() -> int:
@@ -155,8 +165,8 @@ def main() -> int:
         for item in oracles
         if any(item["tap_vector"]) and item["physical_ac_upper_bound"]
     ]
-    record = {
-        "schema_version": "case118_typical_hs4_oracle_reentry_diagnostic_v1",
+    record = _json_safe({
+        "schema_version": "case118_typical_hs4_oracle_reentry_diagnostic_v2",
         "status": (
             "GO_LONGER_AC_ORACLE_FORMAL_RETRY"
             if nonzero_physical else "PARTIAL_NO_NONZERO_AC_REENTRY"
@@ -191,7 +201,7 @@ def main() -> int:
         },
         "iterations": iterations,
         "oracles": oracles,
-    }
+    })
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
         json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n",

@@ -1,0 +1,39 @@
+{
+  "schema_version": "case118_typical_hs4_oracle_reentry_diagnostic_execution_incident_v1",
+  "status": "EXECUTION_FAILED_DURING_FINAL_JSON_SERIALIZATION",
+  "detected_at": "2026-08-24T10:12:35+08:00",
+  "scientific_result_available": false,
+  "failed_preregistration": {
+    "path": "experiments/case118_typical_hs4_oracle_reentry_diagnostic_preregistration.json",
+    "sha256": "a5a216769353dda41f3a087c2c99ef7c6b3098e5170ac5edf377b8a51f3fa271"
+  },
+  "failed_runner": {
+    "path": "experiments/run_case118_typical_hs4_oracle_reentry_diagnostic.py",
+    "source_commit": "43a757635d6d6a434b5455b1015088ae8a7f3cee",
+    "sha256": "d8cfb3cd69e1236c114eee4a17c8cbd08d120254f3558075f9d988ea0bbe5dba"
+  },
+  "stdout_log": {
+    "path": "results/experiments/case118_typical_hs4_oracle_reentry_diagnostic_v1.stdout.log",
+    "sha256": "2896bc59cb3d88b6f5d07849aa9728613da0928aac2b1a056deaf347db655e0b"
+  },
+  "failure": {
+    "stage": "after solve_matpower_luo_decomposition returned and before the result payload was written",
+    "exception": "ValueError: Out of range float values are not JSON compliant: inf",
+    "cause": "At least one diagnostic iteration field contained an infinite sentinel and was passed directly to json.dumps with allow_nan=false.",
+    "output_payload_written": false,
+    "solver_exception": false,
+    "solver_result_recoverable_after_process_exit": false
+  },
+  "registered_serialization_repair": {
+    "replacement": "Recursively map non-finite floating-point sentinels to JSON null before strict serialization.",
+    "scientific_case_changed": false,
+    "solver_changed": false,
+    "theory_or_solver_architecture_changed": false,
+    "solver_configuration_or_budget_changed": false,
+    "information_firewall_changed": false,
+    "fallback_added": false,
+    "screened_tap_or_state_injected": false,
+    "rerun_required": true
+  },
+  "claim_policy": "The failed run is execution evidence only. It supplies no scientific result and cannot satisfy the diagnostic decision rule."
+}
