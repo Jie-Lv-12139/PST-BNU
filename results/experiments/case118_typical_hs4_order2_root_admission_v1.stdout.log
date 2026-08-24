@@ -1,0 +1,176 @@
+{"stage": "case118_hs4_order2_root", "completed_anchors": 25, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 24.70324449997861}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 50, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 46.88589375000447}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 75, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 72.17013049998786}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 100, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 96.49412549997214}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 125, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 120.0397007499705}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 150, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 144.96485691698035}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 175, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 170.88103395799408}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 200, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 197.63696583296405}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 225, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 222.9252003330039}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 250, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 250.98282258299878}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 275, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 279.30746616696706}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 300, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 306.15688233298715}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 325, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 335.1277616249863}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 350, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 364.96767949999776}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 375, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 395.663017749961}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 400, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 425.66148554196116}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 425, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 456.2874614580069}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 450, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 486.5533312499756}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 475, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 518.5085823329864}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 500, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 548.6558100419934}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 525, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 583.5623911669827}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 550, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 617.1635862079565}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 575, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 651.6434652080061}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 600, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 691.7386250419659}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 625, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 726.9175568330102}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 650, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 762.7680589169613}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 675, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 797.5763334169751}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 700, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 830.8734449999756}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 725, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 865.5210836670012}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 750, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 897.6458042080048}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 775, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 932.6037597919931}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 800, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 965.9983880830114}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 825, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 998.6902533749817}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 850, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1030.11772512499}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 875, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1059.0628666669945}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 900, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1087.0484267499996}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 925, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1115.4484498329693}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 950, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1144.5187091249973}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 975, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1173.8843907499686}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 1000, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1201.7393755419762}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 1025, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1230.1032352079637}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 1050, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1258.7118193329661}
+{"stage": "case118_hs4_order2_root", "completed_anchors": 1067, "total_anchors": 1067, "failed_anchors": 0, "wall_seconds": 1280.022031917004}
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "candidates": [
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        6,
+        6,
+        6,
+        -6
+      ]
+    },
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        5,
+        6,
+        6,
+        -6
+      ]
+    },
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        6,
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        -6,
+        6,
+        6,
+        -6
+      ]
+    },
+    {
+      "error": null,
+      "improvement": null,
+      "physical": false,
+      "status": "GUROBI_STATUS_9",
+      "tap": [
+        6,
+        6,
+        5,
+        -6
+      ]
+    }
+  ],
+  "checks": {
+    "all_1067_order2_cuts_present": true,
+    "at_least_one_root_rank_original_ac_physical": false,
+    "candidate_worker_failures_zero": true,
+    "cartesian_domain_not_materialized": true,
+    "numerical_recovery_complete": true,
+    "root_gap_within_gate": false,
+    "root_rank_economic_alignment": false,
+    "root_rank_far": false,
+    "strict_order2_root": true,
+    "zero_direct_tap_cost": true,
+    "zero_original_ac_physical": true
+  },
+  "root": {
+    "anchors": 1067,
+    "cuts": 1067,
+    "failures": 0,
+    "floor": 116450.6653615969,
+    "gap": 0.06666103409741754,
+    "ranked_taps": [
+      [
+        6,
+        6,
+        6,
+        -6
+      ],
+      [
+        5,
+        6,
+        6,
+        -6
+      ],
+      [
+        6,
+        6,
+        6,
+        6
+      ],
+      [
+        -6,
+        6,
+        6,
+        -6
+      ],
+      [
+        6,
+        6,
+        5,
+        -6
+      ]
+    ],
+    "strict": true
+  },
+  "status": "PARTIAL_NO_GO"
+}
