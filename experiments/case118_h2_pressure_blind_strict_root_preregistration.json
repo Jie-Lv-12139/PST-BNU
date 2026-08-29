@@ -1,0 +1,108 @@
+{
+  "schema_version": "case118_h2_pressure_blind_strict_root_preregistration_v1",
+  "status": "FROZEN_BEFORE_BLIND_STRICT_ROOT",
+  "registered_at": "2026-08-29T11:53:17+08:00",
+  "source_commit": "93aa507",
+  "research_question": "Without receiving any screened tap, AC state, objective, bound, or cut, does the strict order-1 Kocuk perspective root rank a useful part of the frozen H2 pressure domain?",
+  "scientific_role": {
+    "adaptive_training_follow_up": true,
+    "closure_claimed": false,
+    "why_allowed_after_the_failed_target_gate": "The registered target-specific AC gate failed, so it remains a NO-GO for its original claim. A different independently rounded DC candidate nevertheless showed material physical AC value. This separately preregistered root-only run tests transfer without evaluating or passing that candidate.",
+    "why_root_only_first": "A 53-anchor strict root and factorized ranking are much cheaper than a long integrated M and can reject a master-direction mismatch before any additional original-AC probes."
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.7,
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API), followed by the frozen total-active-load-preserving H2 pressure map.",
+    "reactive_load_rule": "Keep the alpha-0.70 API reactive loads unchanged during the active-load transfer.",
+    "pst_branch_indices": [36, 50, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_bounds_changed": false,
+    "network_topology_changed": false
+  },
+  "frozen_pressure": {
+    "recipient_bus_ids": [42, 41, 40, 39, 33, 47, 8, 80, 4, 94, 6, 3, 60, 17, 59, 62, 1, 93, 113, 99],
+    "donor_bus_ids": [34, 43, 36, 35, 44, 19, 45, 77, 20, 78, 76, 118, 75, 21, 74, 15, 70, 18, 79, 73],
+    "recipient_multiplier": 1.219576903308569,
+    "donor_multiplier": 0.725,
+    "other_bus_multiplier": 1.0,
+    "expected_total_active_load_mw": 6084.974,
+    "reactive_load_changed": false
+  },
+  "root": {
+    "solver": "Clarabel through unchanged perspective SOCP path",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": 0.000001,
+    "ranked_tap_count": 100,
+    "zero_excluded_from_ranking": true,
+    "cartesian_domain_may_be_expanded": false,
+    "workers": 4,
+    "progress_interval": 10,
+    "numerical_recovery_profiles": [
+      "default",
+      "balanced_equilibration",
+      "wide_equilibration"
+    ]
+  },
+  "gate": {
+    "maximum_total_load_residual_mw": 0.000001,
+    "strict_root_required": true,
+    "all_53_cuts_required": true,
+    "all_100_ranked_taps_required": true,
+    "ranked_taps_unique_required": true,
+    "zero_excluded_required": true,
+    "zero_direct_tap_cost_required": true
+  },
+  "decision_rule": {
+    "GO_BLIND_ROOT_RANKING": "Inspect transfer only after the blind output is immutable. Additional AC probing requires another preregistration and may use only root-ranked taps, never the prior screened tap as an injected master incumbent.",
+    "PARTIAL_NO_GO": "Do not launch more AC probes or a formal M for this pressure profile."
+  },
+  "information_firewall": {
+    "runner_reads_previous_DC_or_AC_screen_payload": false,
+    "registration_contains_screened_tap": false,
+    "registration_contains_AC_objective_bound_state_or_cut": false,
+    "registration_contains_B1_or_B2_truth": false,
+    "root_receives_only_case_alpha_placement_domain_and_frozen_load_map": true,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_homotopy.py",
+      "sha256": "85eeac873b7fe6fa79f176daa7a57bdb3960816af0ef55e52d676d509bb09460"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+      "sha256": "1d35222d6c4a080479422e29f1f2fb7d4f8e1dc861f68078ac224e1346dd0285"
+    },
+    {
+      "path": "experiments/run_case118_typical_hs4_order2_root_admission.py",
+      "sha256": "a17a3c2db41d19c793e4f7562fc1feae84f5d3d23306ef2d62300291fedc8c54"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_h2_pressure_blind_strict_root.py",
+    "sha256": "7b82a4026d7df6efb9344f716192070e90282a56447ae54609a8afa8b564ba4b"
+  },
+  "output": "results/experiments/case118_h2_pressure_blind_strict_root_v1.json"
+}
