@@ -1,0 +1,82 @@
+{
+  "schema_version": "case118_h2_order2_ranked_dc_gate_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORDER2_RANKED_DC_GATE",
+  "registered_at": "2026-08-29T12:21:13+08:00",
+  "source_commit": "50c1d50",
+  "research_question": "Before spending original-AC compute, does the blind strict order-2 root itself place a materially valuable DC action within its first 40 factorized ranks?",
+  "scientific_role": {
+    "training_only": true,
+    "closure_claimed": false,
+    "why_this_gate": "Order-2 changed the missing third-PST face by rank 27. A fixed first-40 rank probe tests whether that theoretical strengthening also carries economic signal without selecting taps from prior AC truth.",
+    "why_eight_percent": "The earlier training pairs showed that DC can overstate original-AC improvement. Requiring at least eight percent DC value gives a reasonable margin before a five-percent original-AC gate."
+  },
+  "order2_root": {
+    "path": "results/experiments/case118_h2_pressure_blind_order2_root_v1.json",
+    "sha256": "fb121dedc297af30fa5836a552341e12faf4e654847b441fa0363a934d3819d6",
+    "required_status": "GO_BLIND_ORDER2_RANKING"
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.7,
+    "pst_branch_indices": [36, 50, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "frozen_pressure": {
+    "recipient_bus_ids": [42, 41, 40, 39, 33, 47, 8, 80, 4, 94, 6, 3, 60, 17, 59, 62, 1, 93, 113, 99],
+    "donor_bus_ids": [34, 43, 36, 35, 44, 19, 45, 77, 20, 78, 76, 118, 75, 21, 74, 15, 70, 18, 79, 73],
+    "recipient_multiplier": 1.219576903308569,
+    "donor_multiplier": 0.725,
+    "other_bus_multiplier": 1.0,
+    "expected_total_active_load_mw": 6084.974,
+    "reactive_load_changed": false
+  },
+  "selection": {
+    "first_root_ranks": 40,
+    "tap_filtering_allowed": false,
+    "prior_DC_or_AC_candidate_matching_allowed": false,
+    "cartesian_expansion_allowed": false
+  },
+  "gate": {
+    "minimum_dc_improvement_fraction": 0.08,
+    "minimum_far_tap_index": 4,
+    "all_40_fixed_tap_dc_solves_optimal": true,
+    "zero_dc_optimal": true,
+    "zero_direct_tap_cost_required": true
+  },
+  "decision_rule": {
+    "GO_ORIGINAL_AC_PROBE": "Preregister an original-AC probe of the same first 40 root ranks. Candidate selection may use only their probe objectives, not the earlier screened tap or AC state.",
+    "PARTIAL_NO_GO": "Do not launch additional original-AC or formal-M compute for this pressure profile."
+  },
+  "information_firewall": {
+    "runner_reads_order2_root_ranks": true,
+    "runner_reads_prior_DC_pressure_screen_or_AC_gate": false,
+    "selection_uses_prior_screened_tap_or_AC_truth": false,
+    "future_formal_M_may_receive_this_payload": false,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "results/experiments/case118_h2_pressure_blind_order2_root_v1.json",
+      "sha256": "fb121dedc297af30fa5836a552341e12faf4e654847b441fa0363a934d3819d6"
+    },
+    {
+      "path": "experiments/run_case118_h2_pressure_blind_strict_root.py",
+      "sha256": "7b82a4026d7df6efb9344f716192070e90282a56447ae54609a8afa8b564ba4b"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_h2_order2_ranked_dc_gate.py",
+    "sha256": "018da209509466a88c62a48535f3a73cc14a0e4615d8ab2cbf745802feb7eb0a"
+  },
+  "output": "results/experiments/case118_h2_order2_ranked_dc_gate_v1.json"
+}
