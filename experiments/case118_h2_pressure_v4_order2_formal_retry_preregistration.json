@@ -1,0 +1,201 @@
+{
+  "schema_version": "case118_h2_pressure_v4_order2_formal_retry_preregistration_v1",
+  "status": "FROZEN_BEFORE_BLIND_FORMAL_M",
+  "registered_at": "2026-08-29T13:49:47+08:00",
+  "source_commit": "2729dd8",
+  "execution_revision": "NUMERICAL_RECOVERY_ONLY",
+  "parent_execution_incident": {
+    "path": "results/experiments/case118_h2_pressure_v4_order2_formal_execution_incident_v1.json",
+    "sha256": "38fc257b3c8981738f8a49dcd33dc791be357787667f486ad5ef4b49aec04ecb",
+    "required_status": "RECORDED_NUMERICAL_FAILURE_BEFORE_LUO_ITERATION"
+  },
+  "research_question": "Can the frozen pure-V4 Kocuk-Luo method close the designed case118 H2 pressure case to two percent while selecting a materially valuable far PST action without Cartesian enumeration?",
+  "scientific_role": {
+    "designed_training_case": true,
+    "formal_solver_backed_run": true,
+    "independent_holdout_case": false,
+    "closure_claimed_before_execution": false,
+    "theory_and_solver_architecture_frozen": true,
+    "pareto_count_is_diagnostic_only": true,
+    "fresh_restart": true,
+    "prior_failed_run_cuts_incumbents_or_states_reused": false
+  },
+  "numerical_recovery": {
+    "trigger": "PerspectiveSolverFailure only",
+    "profiles_in_order": [
+      "default",
+      "balanced_equilibration",
+      "wide_equilibration"
+    ],
+    "same_conic_model": true,
+    "same_clarabel_solver": true,
+    "same_complete_order2_anchor_set": true,
+    "failed_anchor_omission_allowed": false,
+    "dual_acceptance_or_final_gate_changed": false
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.7,
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API), followed by the frozen total-active-load-preserving H2 pressure map.",
+    "reactive_load_rule": "Keep the alpha-0.70 API reactive loads unchanged during the active-load transfer.",
+    "pst_count": 4,
+    "pst_branch_indices": [36, 50, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "all_psts_on_cycles": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_bounds_changed": false,
+    "network_topology_changed": false
+  },
+  "frozen_pressure": {
+    "recipient_bus_ids": [42, 41, 40, 39, 33, 47, 8, 80, 4, 94, 6, 3, 60, 17, 59, 62, 1, 93, 113, 99],
+    "donor_bus_ids": [34, 43, 36, 35, 44, 19, 45, 77, 20, 78, 76, 118, 75, 21, 74, 15, 70, 18, 79, 73],
+    "recipient_multiplier": 1.219576903308569,
+    "donor_multiplier": 0.725,
+    "other_bus_multiplier": 1.0,
+    "expected_total_active_load_mw": 6084.974,
+    "reactive_load_changed": false
+  },
+  "zero_incumbent": {
+    "role": "Independently resolve zero tap inside this fresh formal execution, pass it only as an AC upper incumbent, and still solve the full zero-tap Luo oracle.",
+    "solver": "gurobi_native_nonconvex_AC",
+    "wall_seconds": 900.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 8,
+    "prior_zero_state_or_objective_received": false
+  },
+  "method": {
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "method": "M",
+    "wall_seconds": 43200.0,
+    "max_iterations": 50,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 180.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.15,
+    "comparison_core_budget": 8,
+    "scenario_worker_max_tasks_per_child": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 8,
+    "ordinary_obbt_target_scope": "the eight PST cij/sij variables only",
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_core_weight": 0.5,
+    "perspective_anchor_interaction_order": 2,
+    "expected_complete_perspective_anchor_count": 1067,
+    "fractional_reanchor_interaction_order": 2,
+    "fractional_reanchor_max_rounds": 2,
+    "perspective_obbt_wall_fraction": 0.18,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 10,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "leaf_local_parametric_obbt_max_targets": 0,
+    "leaf_local_parametric_obbt_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "hybrid_master": false,
+    "selector_or_fallback": false,
+    "B1_or_B2_truth_bound_or_tap_injected": false,
+    "screened_tap_objective_bound_state_or_cut_injected": false,
+    "solver_architecture_changed": false
+  },
+  "acceptance_gate": {
+    "maximum_gap_percent": 2.0,
+    "minimum_economic_improvement_fraction": 0.05,
+    "minimum_benefit_minus_gap_fraction": 0.02,
+    "minimum_far_tap_index": 4,
+    "minimum_far_degrees": 10.0,
+    "minimum_nonzero_pst_count": 2,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "minimum_branching_certificate_solved_nodes": 3,
+    "missing_dual_leaves": 0,
+    "mandatory_partition_reference_failures": 0,
+    "physical_tolerance": 0.000001,
+    "maximum_access_fraction": 0.45,
+    "master_model_build_count_at_most": 1,
+    "maximum_total_load_residual_mw": 0.000001,
+    "complete_order2_root_required": true,
+    "solver_backed_cglp_pobbt_and_fractional_cut_chain_required": true,
+    "pareto_cut_count_is_not_a_gate": true
+  },
+  "decision_rule": {
+    "PASS_CASE118_H2_PRESSURE_FORMAL_CLOSURE": "All registered mathematical, physical, economic, certificate, and nonenumeration gates pass. Retain as designed case118 scale evidence, not as an independent holdout.",
+    "PARTIAL_NOT_COMPLETE": "Preserve the exact interval and failed gates. Do not call this case118 closure or silently relax any final gate."
+  },
+  "information_firewall": {
+    "M_reads_case_alpha_domain_placement_and_frozen_load_map": true,
+    "M_independently_resolves_zero_AC_upper_incumbent": true,
+    "M_still_solves_full_zero_tap_Luo_oracle": true,
+    "M_reads_prior_pressure_screen_payload": false,
+    "M_reads_prior_root_or_AC_probe_payload": false,
+    "M_reads_parent_failed_run_payload": false,
+    "M_reads_screened_tap": false,
+    "M_reads_screened_objective_bound_cut_or_AC_state": false,
+    "M_reads_B1_or_B2_payload": false,
+    "M_reads_old_master_cut_dual_or_state": false,
+    "cartesian_domain_materialized": false,
+    "hybrid_selector_or_fallback_used": false
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "602cbd8ebcf6485de8f749afaf2bbaea2b94024e9ccf37973f797911ff4d5445"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "509101a695501b619ca0ec3863869fa765a736044236fdc095b8bc80cd1b9e98"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "939c41d8a9869599dc62d0eedb854846fb2dbf54569844ed1811af9bc6f2ac8d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "e6d8fbe80318a84a4b3a31794f9180428967552a4bc9ba009a7d35b4a7c0d15c"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "experiments/run_case118_h2_pressure_blind_strict_root.py",
+      "sha256": "7b82a4026d7df6efb9344f716192070e90282a56447ae54609a8afa8b564ba4b"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_h2_pressure_v4_order2_formal.py",
+    "sha256": "08dc7265d449d780db5cb1cfe0370f62b960cd88f51e3d2c6eae8b248e16a8b4"
+  },
+  "wrapper": {
+    "path": "experiments/run_case118_h2_pressure_v4_order2_formal_retry.py",
+    "sha256": "107e8e1164a7cef6078e9a056d88e31eec2dd3dd7de8daef94c2f9e862b20e24"
+  },
+  "output": "results/experiments/case118_h2_pressure_v4_order2_formal_v2.json",
+  "report": "results/experiments/case118_h2_pressure_v4_order2_formal_v2.md"
+}
