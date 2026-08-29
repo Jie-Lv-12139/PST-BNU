@@ -1,0 +1,753 @@
+{
+  "cartesian_tap_vectors_materialized": 0,
+  "case": {
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API), followed by the frozen total-active-load-preserving H2 pressure map.",
+    "alpha": 0.7,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "dataset_version": "v23.07",
+    "direct_tap_cost": 0.0,
+    "generator_bounds_changed": false,
+    "generator_costs_changed": false,
+    "line_parameters_changed": false,
+    "network": "pglib_opf_case118_ieee__api",
+    "network_topology_changed": false,
+    "pst_branch_indices": [
+      36,
+      50,
+      104,
+      154
+    ],
+    "reactive_load_rule": "Keep the alpha-0.70 API reactive loads unchanged during the active-load transfer.",
+    "tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "tap_step_degrees": 2.5
+  },
+  "checks": {
+    "all_1067_cuts_present": true,
+    "factorized_domain_not_materialized": true,
+    "numerical_recovery_complete": true,
+    "ranked_count_complete": true,
+    "ranked_taps_unique": true,
+    "strict_order2_root": true,
+    "total_active_load_preserved": true,
+    "zero_direct_tap_cost": true,
+    "zero_excluded": true
+  },
+  "claim_status": "BLIND_TRAINING_ORDER2_ROOT_ONLY_NOT_AC_OR_CLOSURE",
+  "frozen_pressure": {
+    "donor_bus_ids": [
+      34,
+      43,
+      36,
+      35,
+      44,
+      19,
+      45,
+      77,
+      20,
+      78,
+      76,
+      118,
+      75,
+      21,
+      74,
+      15,
+      70,
+      18,
+      79,
+      73
+    ],
+    "donor_multiplier": 0.725,
+    "expected_total_active_load_mw": 6084.974,
+    "other_bus_multiplier": 1.0,
+    "reactive_load_changed": false,
+    "recipient_bus_ids": [
+      42,
+      41,
+      40,
+      39,
+      33,
+      47,
+      8,
+      80,
+      4,
+      94,
+      6,
+      3,
+      60,
+      17,
+      59,
+      62,
+      1,
+      93,
+      113,
+      99
+    ],
+    "recipient_multiplier": 1.219576903308569
+  },
+  "information_firewall": {
+    "cartesian_domain_materialized": false,
+    "registration_contains_AC_objective_bound_state_or_cut": false,
+    "registration_contains_B1_or_B2_truth": false,
+    "registration_contains_screened_tap": false,
+    "root_receives_only_case_alpha_placement_domain_frozen_load_map_and_order2_configuration": true,
+    "runner_reads_previous_DC_AC_or_order1_result_payload": false
+  },
+  "preregistration": "experiments/case118_h2_pressure_blind_order2_root_preregistration.json",
+  "preregistration_sha256": "534d3f13d9bd2e00e1a7700ec8548a6570b73c900374249467512eb2dc40a940",
+  "pressure_total_active_load_mw": 6084.974,
+  "ranked_tap_count": 100,
+  "ranked_taps": [
+    [
+      6,
+      -6,
+      -6,
+      -6
+    ],
+    [
+      6,
+      -5,
+      -6,
+      -6
+    ],
+    [
+      6,
+      -4,
+      -6,
+      -6
+    ],
+    [
+      6,
+      1,
+      -6,
+      -6
+    ],
+    [
+      6,
+      -2,
+      -6,
+      -6
+    ],
+    [
+      6,
+      -1,
+      -6,
+      -6
+    ],
+    [
+      6,
+      -3,
+      -6,
+      -6
+    ],
+    [
+      6,
+      0,
+      -6,
+      -6
+    ],
+    [
+      6,
+      2,
+      -6,
+      -6
+    ],
+    [
+      6,
+      3,
+      -6,
+      -6
+    ],
+    [
+      6,
+      4,
+      -6,
+      -6
+    ],
+    [
+      6,
+      6,
+      -6,
+      -6
+    ],
+    [
+      6,
+      5,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      -6,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      -5,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      -4,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      -3,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      -2,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      -1,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      0,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      1,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      2,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      3,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      4,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      5,
+      -6,
+      -6
+    ],
+    [
+      -6,
+      6,
+      -6,
+      -6
+    ],
+    [
+      6,
+      3,
+      6,
+      -6
+    ],
+    [
+      6,
+      -6,
+      6,
+      -6
+    ],
+    [
+      6,
+      -5,
+      6,
+      -6
+    ],
+    [
+      6,
+      -4,
+      6,
+      -6
+    ],
+    [
+      6,
+      -3,
+      6,
+      -6
+    ],
+    [
+      6,
+      -2,
+      6,
+      -6
+    ],
+    [
+      6,
+      2,
+      6,
+      -6
+    ],
+    [
+      6,
+      0,
+      6,
+      -6
+    ],
+    [
+      6,
+      -1,
+      6,
+      -6
+    ],
+    [
+      6,
+      1,
+      6,
+      -6
+    ],
+    [
+      6,
+      4,
+      6,
+      -6
+    ],
+    [
+      6,
+      5,
+      6,
+      -6
+    ],
+    [
+      6,
+      6,
+      6,
+      -6
+    ],
+    [
+      6,
+      -5,
+      -5,
+      -6
+    ],
+    [
+      6,
+      2,
+      -5,
+      -6
+    ],
+    [
+      6,
+      -1,
+      -5,
+      -6
+    ],
+    [
+      6,
+      -6,
+      -5,
+      -6
+    ],
+    [
+      6,
+      -3,
+      -5,
+      -6
+    ],
+    [
+      6,
+      -4,
+      -5,
+      -6
+    ],
+    [
+      6,
+      -2,
+      -5,
+      -6
+    ],
+    [
+      6,
+      0,
+      -5,
+      -6
+    ],
+    [
+      5,
+      0,
+      -6,
+      -6
+    ],
+    [
+      6,
+      1,
+      -5,
+      -6
+    ],
+    [
+      6,
+      3,
+      -5,
+      -6
+    ],
+    [
+      6,
+      4,
+      -5,
+      -6
+    ],
+    [
+      6,
+      5,
+      -5,
+      -6
+    ],
+    [
+      6,
+      6,
+      -5,
+      -6
+    ],
+    [
+      5,
+      -1,
+      -6,
+      -6
+    ],
+    [
+      5,
+      1,
+      -6,
+      -6
+    ],
+    [
+      5,
+      -2,
+      -6,
+      -6
+    ],
+    [
+      5,
+      2,
+      -6,
+      -6
+    ],
+    [
+      5,
+      -3,
+      -6,
+      -6
+    ],
+    [
+      5,
+      3,
+      -6,
+      -6
+    ],
+    [
+      5,
+      -4,
+      -6,
+      -6
+    ],
+    [
+      5,
+      4,
+      -6,
+      -6
+    ],
+    [
+      5,
+      -5,
+      -6,
+      -6
+    ],
+    [
+      5,
+      5,
+      -6,
+      -6
+    ],
+    [
+      5,
+      -6,
+      -6,
+      -6
+    ],
+    [
+      5,
+      6,
+      -6,
+      -6
+    ],
+    [
+      6,
+      2,
+      5,
+      -6
+    ],
+    [
+      6,
+      -6,
+      5,
+      -6
+    ],
+    [
+      6,
+      -5,
+      5,
+      -6
+    ],
+    [
+      6,
+      -3,
+      5,
+      -6
+    ],
+    [
+      6,
+      -4,
+      5,
+      -6
+    ],
+    [
+      6,
+      0,
+      5,
+      -6
+    ],
+    [
+      6,
+      -1,
+      5,
+      -6
+    ],
+    [
+      6,
+      -2,
+      5,
+      -6
+    ],
+    [
+      6,
+      1,
+      5,
+      -6
+    ],
+    [
+      6,
+      3,
+      5,
+      -6
+    ],
+    [
+      6,
+      4,
+      5,
+      -6
+    ],
+    [
+      6,
+      5,
+      5,
+      -6
+    ],
+    [
+      6,
+      6,
+      5,
+      -6
+    ],
+    [
+      -6,
+      -6,
+      6,
+      -6
+    ],
+    [
+      -6,
+      -5,
+      6,
+      -6
+    ],
+    [
+      -6,
+      -4,
+      6,
+      -6
+    ],
+    [
+      -6,
+      -3,
+      6,
+      -6
+    ],
+    [
+      -6,
+      -2,
+      6,
+      -6
+    ],
+    [
+      -6,
+      -1,
+      6,
+      -6
+    ],
+    [
+      -6,
+      0,
+      6,
+      -6
+    ],
+    [
+      -6,
+      1,
+      6,
+      -6
+    ],
+    [
+      -6,
+      2,
+      6,
+      -6
+    ],
+    [
+      -6,
+      3,
+      6,
+      -6
+    ],
+    [
+      -6,
+      4,
+      6,
+      -6
+    ],
+    [
+      -6,
+      5,
+      6,
+      -6
+    ],
+    [
+      -6,
+      6,
+      6,
+      -6
+    ],
+    [
+      -6,
+      -6,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      -5,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      -4,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      -3,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      -2,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      0,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      -1,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      1,
+      -5,
+      -6
+    ],
+    [
+      -6,
+      2,
+      -5,
+      -6
+    ]
+  ],
+  "root": {
+    "anchor_count": 1067,
+    "cut_count": 1067,
+    "floor_status": "PASS",
+    "floor_value": 150855.86983647035,
+    "max_anchor_dual_dominance_relative": -1.000228291254469e-08,
+    "max_dual_objective_gap": 0.13722147833323106,
+    "max_dual_relative_gap": 8.960351340158893e-07,
+    "profile_attempt_counts": {
+      "balanced_equilibration": 8,
+      "default": 1067
+    },
+    "profile_success_counts": {
+      "balanced_equilibration": 8,
+      "default": 1059
+    },
+    "recovered_anchor_count": 8,
+    "recovery_failures": [],
+    "scale_rejected_cut_count": 0,
+    "selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "selector_width": 52,
+    "strict_root_pass": true,
+    "wall_seconds": 1043.6039422499598
+  },
+  "schema_version": "case118_h2_pressure_blind_order2_root_v1",
+  "status": "GO_BLIND_ORDER2_RANKING",
+  "total_active_load_residual_mw": 0.0,
+  "wall_seconds": 1133.8849230830092
+}
