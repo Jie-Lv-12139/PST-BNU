@@ -1,0 +1,105 @@
+{
+  "schema_version": "case118_h2_root_targeted_ac_gate_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC_GATE",
+  "registered_at": "2026-08-29T11:28:51+08:00",
+  "source_commit": "63f7b40",
+  "research_question": "Does the preregistered H2 root-targeted, total-active-load-preserving pressure create at least five-percent economic value for a far root-reachable PST action in the original nonconvex AC model?",
+  "scientific_role": {
+    "training_only": true,
+    "closure_claimed": false,
+    "purpose": "Reject a DC-only artifact before spending strict Kocuk root or formal integrated Kocuk-Luo compute.",
+    "independence_boundary": "This gate may evaluate the frozen training target and the independently rounded DC candidate, but a future formal M may receive neither tap nor any result from this run."
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.7,
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API), followed by the frozen total-preserving bus multipliers from the admitted DC pressure screen.",
+    "reactive_load_rule": "Keep the alpha-0.70 API reactive loads unchanged during the active-load transfer.",
+    "pst_branch_indices": [36, 50, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_bounds_changed": false,
+    "network_topology_changed": false
+  },
+  "dc_screen": {
+    "path": "results/experiments/case118_h2_root_targeted_dc_pressure_screen_v1.json",
+    "sha256": "dff7cb08baa0b9e27c3f8c254e675d6a4957854a8e5d04418c2b7a9aac04e8a1",
+    "required_status": "GO_ORIGINAL_AC_GATE",
+    "selected_group_size": 20,
+    "selected_tau": 0.275,
+    "selected_total_active_load_mw": 6084.974,
+    "future_formal_M_may_read_payload": false
+  },
+  "target_tap": [-6, -4, -6, -6],
+  "rounded_dc_tap": [1, -5, 6, -5],
+  "warm_start_source": {
+    "path": "results/experiments/case118_pst4_13tap_h2_root_reachability_v2.json",
+    "sha256": "dc5dc6656d2b0a4fe90b2f288bb30d6d22b0cb07499f561a862b3dbc5fa9508e",
+    "training_only": true,
+    "future_formal_M_may_receive_AC_state": false
+  },
+  "original_ac": {
+    "solver": "gurobi_native_nonconvex_AC",
+    "zero_wall_seconds": 600.0,
+    "candidate_wall_seconds": 600.0,
+    "relative_gap_tolerance": 0.02,
+    "zero_threads": 8,
+    "candidate_threads": 4,
+    "candidate_parallel_workers": 2,
+    "feasibility_focus": true
+  },
+  "gate": {
+    "physical_tolerance": 0.000001,
+    "minimum_target_ac_improvement_fraction": 0.05,
+    "minimum_far_tap_index": 4,
+    "maximum_total_load_residual_mw": 0.000001,
+    "zero_original_ac_physical_required": true,
+    "target_original_ac_physical_required": true,
+    "independent_rounded_dc_candidate_physical_required": true,
+    "worker_failures_zero_required": true,
+    "zero_direct_tap_cost_required": true
+  },
+  "decision_rule": {
+    "GO_STRICT_ROOT": "Freeze only the scenario identity and 118 load multipliers in a separate strict recovered order-1 root preregistration. The root run must not read this AC result or receive either training tap.",
+    "PARTIAL_NO_GO": "Record the failed AC gate and do not launch a strict root or formal M for this pressure profile."
+  },
+  "information_firewall": {
+    "training_gate_may_use_frozen_target_and_rounded_DC_taps": true,
+    "future_M_may_receive_only_case_alpha_placement_domain_and_frozen_load_multipliers": true,
+    "future_M_may_read_this_payload": false,
+    "future_M_may_receive_training_target_or_rounded_tap": false,
+    "future_M_may_receive_objective_bound_cut_or_AC_state": false,
+    "future_M_may_receive_B1_or_B2_truth": false,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "results/experiments/case118_h2_root_targeted_dc_pressure_screen_v1.json",
+      "sha256": "dff7cb08baa0b9e27c3f8c254e675d6a4957854a8e5d04418c2b7a9aac04e8a1"
+    },
+    {
+      "path": "results/experiments/case118_pst4_13tap_h2_root_reachability_v2.json",
+      "sha256": "dc5dc6656d2b0a4fe90b2f288bb30d6d22b0cb07499f561a862b3dbc5fa9508e"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_homotopy.py",
+      "sha256": "85eeac873b7fe6fa79f176daa7a57bdb3960816af0ef55e52d676d509bb09460"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_h2_root_targeted_ac_gate.py",
+    "sha256": "561609b12bc56bd1ee5aa4d3dfcf6381ff1efd5029904f8d81961eea8c0d1bbd"
+  },
+  "output": "results/experiments/case118_h2_root_targeted_ac_gate_v1.json"
+}
