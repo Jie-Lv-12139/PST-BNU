@@ -1,0 +1,43 @@
+{
+  "schema_version": "case118_h2_pressure_v4_order2_formal_execution_incident_v1",
+  "status": "RECORDED_NUMERICAL_FAILURE_BEFORE_LUO_ITERATION",
+  "recorded_at": "2026-08-29T13:47:30+08:00",
+  "source_commit": "85cba93",
+  "command": "PYTHONPATH=src:experiments .venv/bin/python experiments/run_case118_h2_pressure_v4_order2_formal.py",
+  "exit_code": 1,
+  "preregistration": "experiments/case118_h2_pressure_v4_order2_formal_preregistration.json",
+  "preregistration_sha256": "c27925f8c911b36a9c83608757a940cab8e17dd162a06f9d2f1dfe943bdaaab7",
+  "runner": "experiments/run_case118_h2_pressure_v4_order2_formal.py",
+  "runner_sha256": "08dc7265d449d780db5cb1cfe0370f62b960cd88f51e3d2c6eae8b248e16a8b4",
+  "failed_source": "src/pst_decomp/matpower_perspective.py",
+  "failed_source_sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544",
+  "failure_stage": "build_matpower_perspective_root_floor during scenario-context preparation",
+  "exception_type": "pst_decomp.matpower_perspective_solver.PerspectiveSolverFailure",
+  "exception_message": "perspective SOCP solver failed",
+  "underlying_exception_type": "cvxpy.error.SolverError",
+  "underlying_exception_message": "Solver 'CLARABEL' failed.",
+  "scientific_progress_before_failure": {
+    "independent_zero_tap_solve_completed_in_memory": true,
+    "luo_master_iterations_started": 0,
+    "formal_tap_incumbent_selected": false,
+    "formal_lower_or_upper_interval_produced": false,
+    "formal_output_json_created": false,
+    "formal_report_created": false
+  },
+  "root_cause": "The generic formal root builder attempted each order-2 anchor once with the default Clarabel numerical profile. The separately validated strict order-2 root required equilibrated recovery on 8 of 1067 anchors, but that recovery loop was not connected to the generic builder.",
+  "repair_scope": {
+    "same_conic_model": true,
+    "same_clarabel_solver": true,
+    "same_anchor_set": true,
+    "same_dual_acceptance_and_cut_validity": true,
+    "allowed_change": "On PerspectiveSolverFailure only, retry the same anchor with the already validated balanced and wide equilibration profiles.",
+    "forbidden_changes": [
+      "omit a failed anchor",
+      "change the scenario or PST placement",
+      "inject any prior tap, objective, bound, state, or cut",
+      "weaken any final acceptance gate",
+      "add a hybrid master, selector, or fallback solver"
+    ]
+  },
+  "claim_status": "PARTIAL_EXECUTION_INCIDENT_NOT_CLOSURE"
+}

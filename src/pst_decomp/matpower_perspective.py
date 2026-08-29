@@ -592,7 +592,7 @@ def build_matpower_perspective_root_floor(
         anchor_interaction_order,
     )
     cuts = tuple(
-        solve_matpower_perspective_recourse_cut(
+        _solve_root_recourse_cut_with_recovery(
             study,
             anchor,
             bounds=spatial_bounds,
@@ -617,6 +617,28 @@ def build_matpower_perspective_root_floor(
         cuts=cuts,
         max_dual_objective_gap=max_gap,
     )
+
+
+def _solve_root_recourse_cut_with_recovery(
+    study: MatpowerPSTCase,
+    anchor: Sequence[float],
+    *,
+    bounds: Bounds,
+) -> MatpowerPerspectiveRecourseCut:
+    last_failure = None
+    for numerical_profile in PERSPECTIVE_SOLVER_RECOVERY_PROFILES:
+        try:
+            return solve_matpower_perspective_recourse_cut(
+                study,
+                anchor,
+                bounds=bounds,
+                numerical_profile=numerical_profile,
+            )
+        except PerspectiveSolverFailure as exc:
+            last_failure = exc
+    if last_failure is None:  # pragma: no cover - nonempty frozen profile list
+        raise PerspectiveSolverFailure("perspective root recovery exhausted")
+    raise last_failure
 
 
 def build_matpower_perspective_obbt_pool(

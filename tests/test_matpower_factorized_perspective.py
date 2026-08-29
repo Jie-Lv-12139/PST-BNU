@@ -122,6 +122,40 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
         self.assertEqual(self.obbt_pool.solver_failure_count, 0)
         self.assertTrue(math.isfinite(self.floor.floor_value))
 
+    def test_root_floor_retries_failed_anchor_with_equilibrated_profile(self):
+        cut = self.perspective[(0, 0)]
+        profiles = []
+
+        def solve_with_one_failure(*args, **kwargs):
+            profiles.append(kwargs["numerical_profile"])
+            if len(profiles) == 1:
+                raise PerspectiveSolverFailure("default profile failed")
+            return cut
+
+        with (
+            patch.object(
+                matpower_perspective,
+                "_factorized_anchors",
+                return_value=(cut.anchor,),
+            ),
+            patch.object(
+                matpower_perspective,
+                "solve_matpower_perspective_recourse_cut",
+                side_effect=solve_with_one_failure,
+            ),
+        ):
+            floor = build_matpower_perspective_root_floor(
+                self.study,
+                bounds=self.bounds,
+            )
+
+        self.assertEqual(
+            profiles,
+            ["default", "balanced_equilibration"],
+        )
+        self.assertEqual(floor.cuts, (cut,))
+        self.assertEqual(floor.status, "PASS")
+
     def test_obbt_pool_retains_valid_cuts_after_one_solver_failure(self):
         cut = ParametricOBBTCut(
             sense="lower",
